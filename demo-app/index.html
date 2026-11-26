@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<script src="demo-shim.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Журналы — {{COMPANY}}</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b2a52">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="shell">
+    <aside id="sidebar" style="display:none;">
+      <div class="sb-brand">
+        <div class="sb-logo">Z</div>
+        <div><div class="sb-title">Журналы</div><div class="sb-sub">{{COMPANY}}</div></div>
+      </div>
+      <nav id="sbNav">
+        <button class="sb-link" data-nav="overview"><svg viewBox="0 0 24 24"><path d="M4 13h6V4H4v9zm0 7h6v-5H4v5zm10 0h6V11h-6v9zm0-16v5h6V4h-6z"/></svg>Обзор</button>
+        <button class="sb-link" data-nav="list"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Все журналы</button>
+        <a class="sb-link" href="hub.html" style="text-decoration:none"><svg viewBox="0 0 24 24"><path d="M3 12l9-8 9 8M5 10v10h14V10"/></svg>Центр: стена и датчики</a>
+        <button class="sb-link" data-nav="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>Поиск</button>
+        <button class="sb-link" data-nav="messages"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Сообщения<span id="sbMsgBadge" class="sb-badge" style="display:none;"></span></button>
+        <button class="sb-link" id="sbCorrector" data-nav="corrector" style="display:none;"><svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4z"/></svg>Исправление записей</button>
+        <button class="sb-link" id="sbAudits" data-nav="audits" style="display:none;"><svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>Аудиты и оценка</button>
+        <button class="sb-link" id="sbAdmin" data-nav="admin" style="display:none;"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 0 1-4 0v-.09A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.55-1H3a2 2 0 0 1 0-4h.09A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34H9a1.7 1.7 0 0 0 1-1.55V3a2 2 0 0 1 4 0v.09a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87V9a1.7 1.7 0 0 0 1.55 1H21a2 2 0 0 1 0 4h-.09a1.7 1.7 0 0 0-1.55 1z"/></svg>Администрирование</button>
+      </nav>
+      <div class="sb-foot">
+        <div id="sbUserBadge" class="sb-user"></div>
+        <button id="sbLogout" class="sb-logout-btn">Выйти</button>
+      </div>
+    </aside>
+    <div id="mainArea">
+      <div id="topbar" style="display:none;">
+        <div class="brand">Журналы</div>
+        <div id="userBadge"></div>
+        <button id="btnAdmin" class="ghost" style="display:none;">⚙ Админ</button>
+        <button id="btnLogout" class="ghost">Выйти</button>
+      </div>
+      <div id="app"></div>
+    </div>
+  </div>
+  <script src="app.js"></script>
+  <script>if("serviceWorker" in navigator&&window.isSecureContext)navigator.serviceWorker.register("/sw.js");</script>
+</body>
+</html>

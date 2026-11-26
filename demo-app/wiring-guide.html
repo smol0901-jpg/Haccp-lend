@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<script src="demo-shim.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ZHUR · Как подключить датчики</title>
+<style>
+:root{--navy:#0b2a52;--teal:#1aa99a;--bg:#e8eef5;--card:#fff;--line:#cfd8e6;--ink:#0f172a;--muted:#64748b;--wire:#e11d48;--gnd:#334155;--vcc:#059669}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:var(--navy);color:#fff;padding:14px 20px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:5}
+header b{font-size:18px}
+header span{opacity:.85;font-size:13px}
+.wrap{max-width:960px;margin:0 auto;padding:20px 16px 60px}
+.slide{background:var(--card);border-radius:18px;padding:22px 24px;margin-bottom:18px;border:1px solid var(--line);box-shadow:0 4px 18px rgba(15,23,42,.06)}
+.slide h2{margin:0 0 6px;font-size:20px;color:var(--navy)}
+.slide .lead{color:var(--muted);font-size:14px;margin:0 0 16px}
+.flow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;margin:12px 0 8px}
+.box{background:var(--navy);color:#fff;padding:14px 16px;border-radius:14px;min-width:120px;text-align:center;font-weight:700;font-size:14px}
+.box.teal{background:var(--teal)}
+.box.light{background:#f1f5f9;color:var(--navy);border:1px solid var(--line)}
+.arr{font-size:22px;color:var(--teal);font-weight:800}
+svg.sch{width:100%;max-width:720px;height:auto;display:block;margin:0 auto;background:#f8fafc;border-radius:12px;border:1px solid var(--line)}
+.legend{display:flex;flex-wrap:wrap;gap:12px;margin-top:12px;font-size:12px;color:var(--muted)}
+.legend i{display:inline-block;width:14px;height:4px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.legend .vcc i{background:var(--vcc)}.legend .gnd i{background:var(--gnd)}.legend .sig i{background:var(--wire)}.legend .data i{background:#2563eb}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
+th{font-size:11px;text-transform:uppercase;color:var(--muted)}
+.chip{display:inline-block;padding:2px 8px;border-radius:999px;background:#e0f2fe;color:#075985;font-size:11px;font-weight:600}
+.steps{margin:0;padding-left:18px;font-size:14px;line-height:1.55}
+.steps li{margin-bottom:6px}
+.note{background:#ecfdf5;border-left:4px solid var(--teal);padding:10px 12px;border-radius:0 10px 10px 0;font-size:13px;margin-top:12px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:700px){.grid2{grid-template-columns:1fr}}
+.pin{font-family:ui-monospace,monospace;background:#f1f5f9;padding:1px 6px;border-radius:4px;font-size:12px}
+</style>
+</head>
+<body>
+<header>
+  <div><b>ZHUR</b> · Визуальная инструкция подключения</div>
+  <span>ESP32 · Wi‑Fi 2.4 GHz · локальный сервер</span>
+</header>
+<div class="wrap">
+
+<!-- SLIDE 1 -->
+<section class="slide" id="s1">
+  <h2>1. Общая схема</h2>
+  <p class="lead">Датчик не пишет в «облако». Цепочка короткая: железо → ESP32 → Wi‑Fi цеха → ПК с ZHUR → журнал.</p>
+  <div class="flow">
+    <div class="box light">Датчик<br><small style="font-weight:500;opacity:.8">t° · дверь · вес · ток</small></div>
+    <div class="arr">→</div>
+    <div class="box">ESP32</div>
+    <div class="arr">→</div>
+    <div class="box teal">Wi‑Fi цеха</div>
+    <div class="arr">→</div>
+    <div class="box">Сервер ZHUR<br><small style="font-weight:500;opacity:.85">ПК в офисе</small></div>
+    <div class="arr">→</div>
+    <div class="box light">Журналы<br><small style="font-weight:500;opacity:.8">1 или несколько</small></div>
+  </div>
+  <div class="note">Интернет для работы <b>не нужен</b>. Нужен только при первой установке зависимостей или если подключите облачную нейросеть.</div>
+</section>
+
+<!-- SLIDE 2 -->
+<section class="slide" id="s2">
+  <h2>2. Порядок действий (5 минут)</h2>
+  <ol class="steps">
+    <li>В ZHUR: <b>Датчики → + Датчик</b> — тип, имя, нормы, галочки журналов.</li>
+    <li>Скачать <b>прошивку .ino</b> (адрес сервера и токен уже внутри).</li>
+    <li>Собрать схему ниже по типу датчика.</li>
+    <li>Вписать Wi‑Fi SSID/пароль в начале файла, залить в ESP32 (Arduino IDE, плата «ESP32 Dev Module»).</li>
+    <li>Через ~1 мин в ZHUR — «связь есть», показания в журнале.</li>
+  </ol>
+</section>
+
+<!-- SLIDE 3 DS18B20 -->
+<section class="slide" id="s3">
+  <h2>3. Температура · DS18B20</h2>
+  <p class="lead">Самый частый вариант: камера, холодильник, бак. До 20 датчиков на одной линии DATA.</p>
+  <svg class="sch" viewBox="0 0 720 280" xmlns="http://www.w3.org/2000/svg">
+    <!-- ESP32 board -->
+    <rect x="40" y="40" width="160" height="200" rx="12" fill="#0b2a52"/>
+    <text x="120" y="70" text-anchor="middle" fill="#fff" font-size="14" font-weight="700">ESP32</text>
+    <circle cx="180" cy="110" r="6" fill="#059669"/><text x="155" y="115" text-anchor="end" fill="#a7f3d0" font-size="11">3V3</text>
+    <circle cx="180" cy="150" r="6" fill="#e11d48"/><text x="155" y="155" text-anchor="end" fill="#fecaca" font-size="11">GPIO4</text>
+    <circle cx="180" cy="190" r="6" fill="#94a3b8"/><text x="155" y="195" text-anchor="end" fill="#cbd5e1" font-size="11">GND</text>
+    <!-- wires -->
+    <path d="M186 110 H320" stroke="#059669" stroke-width="3" fill="none"/>
+    <path d="M186 150 H280 V110" stroke="#e11d48" stroke-width="3" fill="none"/>
+    <path d="M186 190 H320" stroke="#64748b" stroke-width="3" fill="none"/>
+    <!-- pullup -->
+    <rect x="280" y="70" width="36" height="20" rx="3" fill="#fef3c7" stroke="#d97706"/>
+    <text x="298" y="84" text-anchor="middle" font-size="9" fill="#92400e">4.7kΩ</text>
+    <path d="M298 90 V110" stroke="#d97706" stroke-width="2"/>
+    <!-- sensor -->
+    <rect x="360" y="90" width="140" height="100" rx="10" fill="#fff" stroke="#0b2a52" stroke-width="2"/>
+    <text x="430" y="120" text-anchor="middle" font-size="13" font-weight="700" fill="#0b2a52">DS18B20</text>
+    <text x="430" y="140" text-anchor="middle" font-size="11" fill="#64748b">в гильзе / на кабеле</text>
+    <text x="390" y="165" font-size="11" fill="#059669">VCC</text>
+    <text x="390" y="182" font-size="11" fill="#e11d48">DATA</text>
+    <circle cx="370" cy="110" r="4" fill="#059669"/>
+    <circle cx="370" cy="150" r="4" fill="#e11d48"/>
+    <circle cx="370" cy="190" r="4" fill="#64748b"/>
+    <path d="M320 110 H366" stroke="#059669" stroke-width="3"/>
+    <path d="M280 150 H366" stroke="#e11d48" stroke-width="3"/>
+    <path d="M320 190 H366" stroke="#64748b" stroke-width="3"/>
+    <text x="520" y="145" font-size="12" fill="#64748b">→ POST /api/sensors/…/reading</text>
+    <text x="520" y="165" font-size="12" fill="#64748b">{"temp": 4.2}</text>
+  </svg>
+  <div class="legend"><span class="vcc"><i></i>питание 3.3 В</span><span class="sig"><i></i>DATA (сигнал)</span><span class="gnd"><i></i>GND</span></div>
+  <table>
+    <tr><th>Вывод датчика</th><th>Куда на ESP32</th><th>Примечание</th></tr>
+    <tr><td>VCC</td><td><span class="pin">3V3</span></td><td>не 5V, если модуль на 3.3</td></tr>
+    <tr><td>DATA</td><td><span class="pin">GPIO4</span></td><td>+ подтяжка 4.7 кОм к 3V3</td></tr>
+    <tr><td>GND</td><td><span class="pin">GND</span></td><td>общий минус</td></tr>
+  </table>
+</section>
+
+<!-- SLIDE 4 door -->
+<section class="slide" id="s4">
+  <h2>4. Дверь · геркон (открыто / закрыто)</h2>
+  <p class="lead">Магнит на створке, геркон на коробке. Питание геркону не нужно — только два провода.</p>
+  <svg class="sch" viewBox="0 0 720 260" xmlns="http://www.w3.org/2000/svg">
+    <rect x="40" y="50" width="150" height="160" rx="12" fill="#0b2a52"/>
+    <text x="115" y="80" text-anchor="middle" fill="#fff" font-size="14" font-weight="700">ESP32</text>
+    <circle cx="170" cy="120" r="6" fill="#e11d48"/><text x="145" y="125" text-anchor="end" fill="#fecaca" font-size="11">GPIO16</text>
+    <circle cx="170" cy="170" r="6" fill="#94a3b8"/><text x="145" y="175" text-anchor="end" fill="#cbd5e1" font-size="11">GND</text>
+    <path d="M176 120 H300" stroke="#e11d48" stroke-width="3"/>
+    <path d="M176 170 H300" stroke="#64748b" stroke-width="3"/>
+    <!-- reed -->
+    <rect x="300" y="100" width="120" height="90" rx="10" fill="#fff" stroke="#0b2a52" stroke-width="2"/>
+    <text x="360" y="130" text-anchor="middle" font-size="13" font-weight="700">Геркон</text>
+    <text x="360" y="150" text-anchor="middle" font-size="11" fill="#64748b">на коробке</text>
+    <circle cx="310" cy="120" r="4" fill="#e11d48"/>
+    <circle cx="310" cy="170" r="4" fill="#64748b"/>
+    <!-- magnet -->
+    <rect x="480" y="110" width="100" height="70" rx="10" fill="#1aa99a"/>
+    <text x="530" y="140" text-anchor="middle" fill="#fff" font-size="13" font-weight="700">Магнит</text>
+    <text x="530" y="160" text-anchor="middle" fill="#ecfdf5" font-size="11">на двери</text>
+    <text x="430" y="100" font-size="12" fill="#64748b">рядом при закрытой двери</text>
+    <path d="M420 145 H480" stroke="#94a3b8" stroke-width="2" stroke-dasharray="4 4"/>
+  </svg>
+  <table>
+    <tr><th>Состояние</th><th>Логика</th><th>В ZHUR</th></tr>
+    <tr><td>Дверь закрыта (магнит у геркона)</td><td>контакт на GND → GPIO = 0</td><td><span class="chip">door: 0</span></td></tr>
+    <tr><td>Дверь открыта</td><td>подтяжка → GPIO = 1</td><td><span class="chip">door: 1</span></td></tr>
+  </table>
+  <div class="note">В прошивке: <span class="pin">pinMode(16, INPUT_PULLUP)</span>. Агент связывает открытую дверь с ростом t° в камере.</div>
+</section>
+
+<!-- SLIDE 5 thermocouple -->
+<section class="slide" id="s5">
+  <h2>5. Высокая температура · термопара K + MAX6675</h2>
+  <p class="lead">Печи, пароконвектоматы — до сотен °C. Термопара через модуль-усилитель, не напрямую в ESP32.</p>
+  <div class="grid2">
+    <div>
+      <table>
+        <tr><th>MAX6675</th><th>ESP32</th></tr>
+        <tr><td>SCK</td><td><span class="pin">GPIO18</span></td></tr>
+        <tr><td>CS</td><td><span class="pin">GPIO5</span></td></tr>
+        <tr><td>SO (MISO)</td><td><span class="pin">GPIO19</span></td></tr>
+        <tr><td>VCC</td><td><span class="pin">3V3</span></td></tr>
+        <tr><td>GND</td><td><span class="pin">GND</span></td></tr>
+        <tr><td>+ / − термопары</td><td>клеммы модуля (полярность важна)</td></tr>
+      </table>
+    </div>
+    <div>
+      <svg class="sch" viewBox="0 0 320 180" style="max-width:100%">
+        <rect x="10" y="40" width="80" height="100" rx="8" fill="#0b2a52"/>
+        <text x="50" y="95" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">ESP32</text>
+        <path d="M90 70 H130" stroke="#2563eb" stroke-width="2"/>
+        <path d="M90 90 H130" stroke="#2563eb" stroke-width="2"/>
+        <path d="M90 110 H130" stroke="#2563eb" stroke-width="2"/>
+        <rect x="130" y="50" width="90" height="80" rx="8" fill="#fff" stroke="#0b2a52" stroke-width="2"/>
+        <text x="175" y="90" text-anchor="middle" font-size="11" font-weight="700">MAX6675</text>
+        <path d="M220 70 H250" stroke="#e11d48" stroke-width="2"/>
+        <path d="M220 110 H250" stroke="#64748b" stroke-width="2"/>
+        <text x="280" y="75" font-size="11" fill="#e11d48">T+</text>
+        <text x="280" y="115" font-size="11" fill="#64748b">T−</text>
+        <text x="250" y="145" font-size="10" fill="#64748b">термопара K</text>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 6 current / level -->
+<section class="slide" id="s6">
+  <h2>6. Ток и уровень</h2>
+  <div class="grid2">
+    <div>
+      <h3 style="margin:0 0 8px;font-size:15px;color:var(--navy)">Токовые клещи (SCT-013)</h3>
+      <p class="lead" style="margin-bottom:8px">Понять, жив ли тэн/компрессор: команда ON, а тока нет → авария.</p>
+      <table>
+        <tr><th>Цепь</th><th>Куда</th></tr>
+        <tr><td>Модуль тока (после делителя)</td><td><span class="pin">GPIO34</span> (ADC)</td></tr>
+        <tr><td>VCC / GND</td><td>по паспорту модуля</td></tr>
+      </table>
+      <p style="font-size:12px;color:var(--muted)">В прошивке калибруйте <span class="pin">COEF</span> по известной нагрузке.</p>
+    </div>
+    <div>
+      <h3 style="margin:0 0 8px;font-size:15px;color:var(--navy)">Уровень в баке (JSN-SR04T)</h3>
+      <p class="lead" style="margin-bottom:8px">Ультразвук, желательно герметичный датчик.</p>
+      <table>
+        <tr><th>Вывод</th><th>ESP32</th></tr>
+        <tr><td>Trig</td><td><span class="pin">GPIO17</span></td></tr>
+        <tr><td>Echo</td><td><span class="pin">GPIO16</span></td></tr>
+        <tr><td>VCC</td><td><span class="pin">5V</span></td></tr>
+        <tr><td>GND</td><td><span class="pin">GND</span></td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 7 UV -->
+<section class="slide" id="s7">
+  <h2>7. УФ-лампа · реле</h2>
+  <p class="lead">ESP32 не коммутирует 220 В сам — только сигнал на реле. При потере связи с сервером реле лучше выключать (fail-safe).</p>
+  <div class="flow">
+    <div class="box">ESP32 GPIO</div>
+    <div class="arr">→</div>
+    <div class="box teal">Модуль реле</div>
+    <div class="arr">→</div>
+    <div class="box light">220 В · УФ-лампа</div>
+    <div class="arr">→</div>
+    <div class="box light">Журнал наработки</div>
+  </div>
+  <div class="note">В ZHUR: расписание / «когда цех пуст» + датчик присутствия. Люди в цеху — УФ не включать.</div>
+</section>
+
+<!-- SLIDE 8 multi journal -->
+<section class="slide" id="s8">
+  <h2>8. Один датчик — несколько журналов</h2>
+  <p class="lead">Например весы: и учёт выпуска, и контроль качества фасовки.</p>
+  <div class="flow">
+    <div class="box">Весы / ESP32</div>
+    <div class="arr">→</div>
+    <div class="box teal">ZHUR</div>
+    <div class="arr">→</div>
+    <div class="box light">Журнал партии</div>
+  </div>
+  <div class="flow" style="margin-top:0">
+    <div style="width:120px"></div>
+    <div class="arr">↘</div>
+    <div class="box light">Журнал выхода</div>
+  </div>
+  <div class="flow" style="margin-top:0">
+    <div style="width:120px"></div>
+    <div class="arr">↘</div>
+    <div class="box light">Журнал качества</div>
+  </div>
+  <p style="font-size:13px;color:var(--muted)">В форме датчика отметьте несколько журналов галочками или API <span class="pin">PUT /api/v39/sensors/:token/journals</span>.</p>
+</section>
+
+<!-- SLIDE 9 checklist -->
+<section class="slide" id="s9">
+  <h2>9. Чек-лист перед пуском</h2>
+  <ol class="steps">
+    <li>ПК сервера: постоянный IP в роутере (DHCP reservation).</li>
+    <li>ESP32 и телефон/планшет в <b>одной</b> Wi‑Fi 2.4 GHz сети.</li>
+    <li>В прошивке: правильные SSID/пароль, URL с IP сервера.</li>
+    <li>Нормы min/max в карточке датчика.</li>
+    <li>Журнал(ы) привязаны — иначе будет только мониторинг.</li>
+    <li>После заливки — «Связь есть» в Мастере / на вкладке Датчики.</li>
+  </ol>
+  <div class="note">Подробные схемы всех типов: <b>docs/SENSORS_WIRING_v32.md</b> в архиве ZHUR. Прошивка скачивается из Мастера под выбранный тип.</div>
+</section>
+
+</div>
+</body>
+</html>

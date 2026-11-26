@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="ru"><head>
+<script src="demo-shim.js"></script><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Регистрация сотрудника</title><meta name="theme-color" content="#0b2a52"><link rel="stylesheet" href="hub.css"></head>
+<body><div class="login"><h1>Регистрация сотрудника</h1><p class="mut" id="sub">Проверяем приглашение…</p>
+<form class="card" id="f" style="display:none">
+<label>Фамилия и имя</label><input id="n" autocomplete="name" required>
+<label>Логин (для входа)</label><input id="l" autocapitalize="none" autocomplete="username" required>
+<label>Пароль (от 6 символов)</label><input id="p" type="password" autocomplete="new-password" required>
+<div class="err" id="e"></div><div class="sp"></div><button class="btn" style="width:100%">Зарегистрироваться</button></form>
+<div class="card" id="done" style="display:none"></div></div>
+<script>
+const code=location.pathname.split("/").pop(),$=id=>document.getElementById(id);
+fetch("/api/join/"+code).then(r=>r.json()).then(i=>{if(!i.valid){$("sub").textContent="Приглашение недействительно или истекло. Попросите администратора показать новый QR-код.";return}
+$("sub").textContent=(i.label?i.label+" · ":"")+(i.shop?"цех «"+i.shop+"»":"общий доступ");$("f").style.display="block"});
+$("f").onsubmit=async e=>{e.preventDefault();$("e").textContent="";
+const r=await fetch("/api/join/"+code,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:$("n").value,login:$("l").value.trim(),password:$("p").value})});
+const d=await r.json();if(!r.ok){$("e").textContent=d.error||"Ошибка";return}
+$("f").style.display="none";$("done").style.display="block";
+$("done").innerHTML=d.status==="active"?"<h3>Готово!</h3><p>Аккаунт создан. <a href='/hub.html'>Войти</a></p>":"<h3>Заявка отправлена</h3><p>Администратор подтвердит аккаунт — после этого можно войти в систему с этим логином и паролем.</p>"};
+</script></body></html>

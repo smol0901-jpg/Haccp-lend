@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<script src="demo-shim.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ZHUR · Киоск</title>
+<meta name="theme-color" content="#0b2a52">
+<style>
+:root{--navy:#0b2a52;--teal:#1aa99a;--bg:#eaf1f8;--card:#fff}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:#0f172a;min-height:100vh}
+header{background:var(--navy);color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center}
+header .brand{display:flex;gap:10px;align-items:center;font-weight:700}
+header small{opacity:.8;font-weight:500;font-size:11px;letter-spacing:.04em}
+.grid{display:grid;gap:12px;padding:16px;max-width:1100px;margin:0 auto}
+/* auto layout 1–10 */
+.grid.n1{grid-template-columns:1fr}
+.grid.n2{grid-template-columns:1fr 1fr}
+.grid.n3{grid-template-columns:1fr 1fr 1fr}
+.grid.n4{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}
+.grid.n5,.grid.n6{grid-template-columns:1fr 1fr 1fr}
+.grid.n7,.grid.n8,.grid.n9{grid-template-columns:1fr 1fr 1fr}
+.grid.n10{grid-template-columns:1fr 1fr 1fr 1fr 1fr}
+@media(max-width:700px){.grid{grid-template-columns:1fr 1fr!important}}
+.btnk{border:0;border-radius:18px;padding:22px 18px;color:#fff;font-size:1.25rem;font-weight:700;text-align:left;min-height:120px;cursor:pointer;box-shadow:0 4px 14px rgba(15,23,42,.12)}
+.btnk span{display:block;font-size:.85rem;font-weight:500;opacity:.9;margin-top:8px}
+.c0{background:#14b8a6}.c1{background:#1e3a8a}.c2{background:#d97706}.c3{background:#0f172a}
+.c4{background:#0369a1}.c5{background:#7c3aed}.c6{background:#be123c}.c7{background:#0f766e}
+.c8{background:#4338ca}.c9{background:#b45309}
+.banner{margin:16px;padding:14px 16px;background:#fff;border-radius:14px;border-left:4px solid #f59e0b;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.banner.ok{border-left-color:#10b981}
+.muted{color:#64748b;font-size:13px;padding:0 16px}
+.pin{max-width:320px;margin:40px auto;padding:24px;background:#fff;border-radius:16px;text-align:center}
+.pin input{font-size:1.5rem;letter-spacing:.3em;text-align:center;width:100%;padding:12px;margin:12px 0;border:1px solid #cbd5e1;border-radius:10px}
+.pin button{width:100%;padding:12px;border:0;border-radius:10px;background:var(--navy);color:#fff;font-weight:600}
+a.link{color:#93c5fd}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><span style="background:#1aa99a;width:28px;height:28px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;font-size:14px">Z</span>
+    <div>ZHUR<br><small>РЕЖИМ «КИОСК»</small></div>
+  </div>
+  <div id="meta" style="text-align:right;font-size:14px"></div>
+</header>
+<div id="app"><p class="muted">Загрузка…</p></div>
+<script>
+const api=async(u,o={})=>{
+  const r=await fetch(u,{credentials:'same-origin',headers:{'Content-Type':'application/json'},...o});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok)throw Object.assign(new Error(d.error||r.status),{status:r.status,data:d});
+  return d;
+};
+const params=new URLSearchParams(location.search);
+async function redeem(){
+  const auth=params.get('auth');
+  if(!auth)return;
+  await api('/api/v36/kiosk/qr-redeem',{method:'POST',body:JSON.stringify({token:auth})});
+  history.replaceState({},'',location.pathname+(params.get('shop')?('?shop='+params.get('shop')):''));
+}
+function clock(){
+  const d=new Date();
+  return d.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
+}
+function actionUrl(a,shop){
+  if(a==='journals')return '/';
+  if(a==='dashboard'||a==='state')return '/hub.html#dash';
+  if(a==='alerts')return '/hub.html#agent';
+  if(a==='shift')return '/hub.html#dash';
+  if(a==='process')return '/hub.html#proc';
+  if(a==='sensors')return '/hub.html#sensors';
+  if(a==='visitor')return '/visitor.html';
+  return '/hub.html';
+}
+async function main(){
+  try{await redeem()}catch(e){console.warn(e)}
+  const shop=params.get('shop')||'';
+  const boot=await api('/api/v36/kiosk/bootstrap?shop='+encodeURIComponent(shop));
+  document.getElementById('meta').innerHTML=`${clock()}<br><small>${boot.user?boot.user.name||boot.user.login:'гость'}${boot.shop?' · '+boot.shop:''}</small>`;
+  if(boot.pin_required){
+    document.getElementById('app').innerHTML=`<div class="pin"><h2>PIN киоска</h2><input id="pin" type="password" inputmode="numeric" maxlength="8" placeholder="••••"><button id="go">Войти</button><p class="muted">Забыли PIN — в телефоне: Настройка → QR для киоска, затем «камера» на киоске (auth-ссылка).</p></div>`;
+    document.getElementById('go').onclick=async()=>{
+      try{
+        await api('/api/v36/kiosk/pin/'+encodeURIComponent(boot.shop||shop)+'/check',{method:'POST',body:JSON.stringify({pin:document.getElementById('pin').value})});
+        render(boot);
+      }catch(e){alert(e.message)}
+    };
+    return;
+  }
+  render(boot);
+}
+function render(boot){
+  const n=Math.min(10,Math.max(1,(boot.buttons||[]).length));
+  const btns=(boot.buttons||[]).map((b,i)=>`<button class="btnk c${i%10}" data-a="${b.action}">${b.label}<span>${b.action}</span></button>`).join('');
+  document.getElementById('app').innerHTML=`
+    <div class="banner ${boot.user?'ok':''}" id="ban">Загрузка отклонений…</div>
+    <div class="grid n${n}">${btns}</div>
+    <p class="muted">${boot.admin_password_hint||''}</p>
+    <p class="muted"><a class="link" href="hub.html">Полный центр управления</a> · <a class="link" href="visitor.html">Журнал здоровья посетителей</a></p>`;
+  document.querySelectorAll('.btnk').forEach(el=>{
+    el.onclick=()=>{ location.href=actionUrl(el.dataset.a,boot.shop); };
+  });
+  // soft alerts
+  api('/api/v35/briefing').then(b=>{
+    const el=document.getElementById('ban');
+    if(!el)return;
+    const risks=(b.top_risks||[]).slice(0,2).map(r=>r.title).join(' · ');
+    el.className='banner '+(b.level==='stable'?'ok':'');
+    el.innerHTML=b.level==='stable'
+      ?`<b>Отклонений нет или всё под контролем</b><br><span class="muted">${b.headline}</span>`
+      :`<b>${b.headline}</b><br>${risks||'См. отклонения'}`;
+  }).catch(()=>{const el=document.getElementById('ban');if(el)el.textContent='Нет связи с брифингом — можно работать с кнопками';});
+}
+main().catch(e=>{document.getElementById('app').innerHTML='<p class="muted">Ошибка: '+e.message+'</p>'});
+setInterval(()=>{const m=document.getElementById('meta');if(m&&m.innerHTML)m.innerHTML=m.innerHTML.replace(/^\d{2}:\d{2}/,clock());},30000);
+</script>
+</body>
+</html>

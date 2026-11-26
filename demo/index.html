@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ZHUR — демо-версия интерфейса</title>
+<style>
+:root{--bg:#0a1626;--p:#10233b;--p2:#152c49;--ln:#23415f;--tx:#e8f0f8;--mu:#8aa0b8;--ac:#2ec4b6;--ok:#34d399;--wn:#f0b429;--bd:#ff6b5b;--r:12px}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.45 system-ui,Segoe UI,Roboto,sans-serif}
+button{font:inherit;cursor:pointer;border:1px solid var(--ln);background:var(--p2);color:var(--tx);border-radius:10px;padding:8px 12px}button:hover{border-color:var(--ac)}
+button.pr{background:var(--ac);color:#06222e;border-color:var(--ac);font-weight:700}
+header{display:flex;align-items:center;gap:12px;padding:10px 16px;background:var(--p);border-bottom:1px solid var(--ln);position:sticky;top:0;z-index:5}
+.logo{font-weight:800;letter-spacing:.06em}.logo i{font-style:normal;color:var(--ac)}.sim{font-size:11px;color:var(--wn);border:1px solid var(--wn);border-radius:99px;padding:2px 8px}
+.live{margin-left:auto;font:12px ui-monospace,monospace;color:var(--ok)}
+nav{display:flex;gap:6px;padding:10px 16px;overflow-x:auto;border-bottom:1px solid var(--ln);background:var(--p)}nav button{white-space:nowrap}nav button.on{background:var(--ac);color:#06222e;border-color:var(--ac);font-weight:700}
+main{padding:16px;max-width:1100px;margin:0 auto}.grid{display:grid;gap:12px}.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}
+@media(max-width:760px){.g2,.g3{grid-template-columns:1fr}}
+.card{background:var(--p);border:1px solid var(--ln);border-radius:var(--r);padding:14px}.card h3{margin:0 0 8px;font-size:13px;color:var(--mu);text-transform:uppercase;letter-spacing:.06em}
+.sv{display:flex;justify-content:space-between;align-items:center;gap:10px}.sv b{font-size:22px;font-family:ui-monospace,monospace}.ok{color:var(--ok)}.wn{color:var(--wn)}.bd{color:var(--bd)}
+.s{border-left:4px solid var(--ok)}.s.wn{border-color:var(--wn)}.s.bd{border-color:var(--bd);background:#2a1620}.s small{color:var(--mu)}
+svg.sp{width:100%;height:36px}table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:7px 8px;border-bottom:1px solid var(--ln);text-align:left}th{color:var(--mu);font-weight:600}
+.tag{font-size:11px;border-radius:99px;padding:1px 8px;border:1px solid var(--ln);color:var(--mu)}.tag.a{color:var(--ac);border-color:var(--ac)}
+.log{max-height:260px;overflow:auto;font:12px ui-monospace,monospace}.log div{padding:4px 0;border-bottom:1px dashed var(--ln)}
+.sc{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}.sc .card p{margin:4px 0 10px;color:var(--mu)}
+input,select{background:var(--bg);color:var(--tx);border:1px solid var(--ln);border-radius:8px;padding:8px;font:inherit;max-width:100%}
+.chat{display:flex;flex-direction:column;gap:8px;max-height:330px;overflow:auto;margin-bottom:10px}.m{padding:8px 12px;border-radius:12px;max-width:88%;white-space:pre-line}.m.u{align-self:flex-end;background:var(--ac);color:#06222e}.m.a{background:var(--p2)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.bar{height:10px;border-radius:6px;background:var(--p2);overflow:hidden}.bar i{display:block;height:100%;background:var(--ac)}
+.steps div{display:grid;grid-template-columns:28px 1fr auto;gap:8px;padding:8px 0;border-bottom:1px solid var(--ln);align-items:center}.steps .n{width:24px;height:24px;border-radius:50%;background:var(--p2);display:grid;place-items:center;font-size:12px}.steps .done .n{background:var(--ok);color:#06222e}.steps .cur .n{background:var(--ac);color:#06222e}
+.banner{padding:10px 14px;border-radius:var(--r);margin-bottom:12px;background:#10233b;border:1px dashed var(--ac);color:var(--mu)}
+</style></head><body>
+<header><span class="logo">Z<i>HUR</i></span><span class="sim">демо · данные симулируются</span><span class="live" id="clock">●</span></header>
+<nav id="tabs"></nav>
+<main id="v"></main>
+<script>
+const $=s=>document.querySelector(s);
+const S=[
+ {id:"fr1",n:"Холодильник №1",u:"°C",lo:0,hi:6,b:3.2,d:1},
+ {id:"fz1",n:"Морозильник",u:"°C",lo:-25,hi:-16,b:-18.4,d:1},
+ {id:"kt1",n:"Котёл соуса",u:"°C",lo:80,hi:95,b:84,d:1},
+ {id:"ph1",n:"pH соуса",u:"",lo:3.8,hi:4.6,b:4.1,d:2},
+ {id:"uv1",n:"УФ-лампа, ресурс",u:"%",lo:15,hi:100,b:72,d:0}
+];
+S.forEach(s=>{s.v=s.b;s.t=s.b;s.h=Array(40).fill(s.b);s.off=false;s.br=0});
+let ev=[],jr=[],dev=[],uvOn=true,presence=false,tickN=0,tab="dash",cool=null,chat=[];
+const now=()=>new Date().toLocaleTimeString("ru-RU");
+const log=(t,k)=>{ev.unshift({t:now(),m:t,k:k||""});ev=ev.slice(0,60)};
+const st=s=>s.off?"bd":(s.v<s.lo||s.v>s.hi)?((s.v>s.hi+(s.hi-s.lo)*.3||s.v<s.lo-(s.hi-s.lo)*.3)?"bd":"wn"):"ok";
+const f=(v,d)=>Number(v).toFixed(d);
+function addJ(s,src){jr.unshift({t:now(),j:s.n,v:s.off?"нет данных":f(s.v,s.d)+" "+s.u,ok:st(s)==="ok",src});jr=jr.slice(0,80)}
+function step(){tickN++;
+ S.forEach(s=>{if(s.off){s.h.push(s.v);s.h.shift();return}
+  s.v+=(s.t-s.v)*.25+(Math.random()-.5)*(s.hi-s.lo)*.015;s.h.push(s.v);s.h.shift();
+  const c=st(s);if(c!=="ok"&&s.last!==c){s.last=c;log(`${s.n}: ${f(s.v,s.d)} ${s.u} — ${c==="bd"?"ТРЕВОГА":"выход за норму"}. Запись в журнал отклонений.`,c);
+   dev.unshift({t:now(),s:s.n,v:f(s.v,s.d)+" "+s.u,lv:c==="bd"?"тревога":"превышает норму"});}
+  if(c==="ok"&&s.last&&s.last!=="ok"){log(`${s.n}: вернулся в норму (${f(s.v,s.d)} ${s.u}).`,"ok");s.last=null}});
+ if(cool){const k=S[2];cool.m++;if(k.v<=4)cool=null,log("Охлаждение завершено: котёл достиг +4 °C. Скорость охлаждения записана в журнал ПР-01.","ok")}
+ if(tickN%6===0)S.forEach(s=>addJ(s,"датчик"));
+ $("#clock").textContent="● "+now();draw()}
+const SC={
+ door:{t:"Дверь камеры открыта",d:"Холодильник №1 тепло. Смотрите, как поднимается температура и когда агент пишет отклонение.",run(){S[0].t=11;log("Сценарий: дверь холодильника №1 осталась открытой.")}},
+ cool:{t:"Остывание соуса",d:"Котёл остывает с +84 до +4 °C. Агент следит за скоростью охлаждения.",run(){S[2].v=84;S[2].t=3;cool={m:0};log("Сценарий: старт охлаждения. Контроль скорости по техкарте.")}},
+ uv:{t:"Человек вошёл в зону УФ",d:"Датчик присутствия мгновенно отключает лампу.",run(){presence=true;uvOn=false;log("Датчик присутствия: в зоне человек. УФ-лампа отключена автоматически.","bd");setTimeout(()=>{presence=false;uvOn=true;log("Зона свободна. УФ-лампа включена по расписанию.","ok");draw()},6000)}},
+ off:{t:"Потеря связи датчика",d:"Морозильник замолчал. Агент не гадает: помечает «нет данных» и поднимает тревогу.",run(){S[1].off=true;log("Морозильник: нет данных больше 60 с. Тревога и запись в журнал отклонений.","bd");dev.unshift({t:now(),s:S[1].n,v:"нет данных",lv:"тревога"});setTimeout(()=>{S[1].off=false;log("Связь с морозильником восстановлена.","ok")},8000)}},
+ ph:{t:"pH соуса ушёл",d:"Кислотность выходит за границы техкарты, технолог получает тревогу.",run(){S[3].t=5.6;log("Сценарий: pH соуса растёт.")}},
+ reset:{t:"Вернуть всё в норму",d:"Сброс сценариев.",run(){S.forEach(s=>{s.t=s.b;s.off=false});cool=null;log("Все параметры возвращены в норму.","ok")}}
+};
+function runSc(k){SC[k].run();tab="dash";render()}
+const T=[["dash","Дашборд"],["sc","Сценарии"],["jr","Журналы"],["tc","Техкарта"],["dev","Отклонения"],["ag","Агент"]];
+function sp(h,lo,hi){const mn=Math.min(...h,lo),mx=Math.max(...h,hi),y=v=>34-(v-mn)/(mx-mn||1)*32;return`<svg class="sp" viewBox="0 0 120 36" preserveAspectRatio="none"><polyline fill="none" stroke="#2ec4b6" stroke-width="1.5" points="${h.map((v,i)=>i*3+","+y(v).toFixed(1)).join(" ")}"/></svg>`}
+const views={
+ dash(){return`<div class="grid g3">${S.map(s=>{const c=st(s);return`<div class="card s ${c}"><div class="sv"><div><small>${s.n}</small><br><b class="${c}">${s.off?"—":f(s.v,s.d)} ${s.u}</b></div><span class="tag">норма ${s.lo}…${s.hi}</span></div>${sp(s.h,s.lo,s.hi)}</div>`}).join("")}
+ <div class="card s ${uvOn?"":"wn"}"><small>УФ-лампа / присутствие</small><div class="sv"><b>${uvOn?"ВКЛ":"ВЫКЛ"}</b><span class="tag ${presence?"a":""}">${presence?"человек в зоне":"зона свободна"}</span></div></div></div>
+ <div class="card" style="margin-top:12px"><h3>События агента</h3><div class="log">${ev.map(e=>`<div class="${e.k==="bd"?"bd":e.k==="wn"?"wn":e.k==="ok"?"ok":""}">${e.t} · ${e.m}</div>`).join("")||"<div>Пока тихо. Запустите сценарий во вкладке «Сценарии».</div>"}</div></div>`},
+ sc(){return`<div class="banner">Выберите сценарий и вернитесь на дашборд: система отреагирует так же, как на реальном производстве.</div><div class="sc">${Object.entries(SC).map(([k,x])=>`<div class="card"><b>${x.t}</b><p>${x.d}</p><button class="pr" data-sc="${k}">Запустить</button></div>`).join("")}</div>`},
+ jr(){return`<div class="card"><h3>Журнал температурного режима (ПР-01 / Т-01)</h3><form id="jf" class="chips" style="margin-bottom:10px"><select id="js">${S.map(s=>`<option value="${s.id}">${s.n}</option>`).join("")}</select><input id="jv" type="number" step="0.1" placeholder="Значение" required><button class="pr">Записать вручную</button></form>
+ <table><tr><th>Время</th><th>Объект</th><th>Значение</th><th>Норма</th><th>Источник</th></tr>${jr.map(r=>`<tr><td>${r.t}</td><td>${r.j}</td><td>${r.v}</td><td class="${r.ok?"ok":"bd"}">${r.ok?"в норме":"откл."}</td><td><span class="tag ${r.src==="датчик"?"a":""}">${r.src}</span></td></tr>`).join("")}</table>
+ <p style="color:var(--mu)">Записи датчиков появляются сами. Удалить запись нельзя: кнопки удаления в журнале нет, изменения фиксируются в аудите.</p></div>`},
+ tc(){const k=S[2],step=k.v>=82?0:k.v>=60?1:k.v>=20?2:3,N=["Нагрев до +82 °C и выдержка","Остывание до +60 °C","Остывание до +20 °C (не дольше 2 ч)","Охлаждение до +4 °C и хранение"];
+ return`<div class="card"><h3>Техкарта: соус (демо)</h3><div class="steps">${N.map((x,i)=>`<div class="${i<step?"done":i===step?"cur":""}"><span class="n">${i+1}</span><span>${x}</span><span class="tag">${i===step?"сейчас":i<step?"готово":"ждёт"}</span></div>`).join("")}</div><p>Температура котла: <b>${f(k.v,1)} °C</b></p><div class="bar"><i style="width:${Math.max(0,Math.min(100,(84-k.v)/80*100))}%"></i></div><p style="color:var(--mu)">Запустите «Остывание соуса»: этапы переключаются сами, а журнал ПР-01 пишется без участия оператора.</p><button class="pr" data-sc="cool">Запустить остывание</button></div>`},
+ dev(){return`<div class="card"><h3>Журнал отклонений (ОТКЛ-01)</h3>${dev.length?`<table><tr><th>Время</th><th>Датчик</th><th>Значение</th><th>Уровень</th></tr>${dev.map(d=>`<tr><td>${d.t}</td><td>${d.s}</td><td>${d.v}</td><td class="${d.lv==="тревога"?"bd":"wn"}">${d.lv}</td></tr>`).join("")}</table>`:"<p>Отклонений нет. Запустите сценарий «Дверь камеры открыта».</p>"}</div>`},
+ ag(){return`<div class="card"><h3>Агент-помощник (офлайн-режим, правила)</h3><div class="chat" id="ch">${chat.map(m=>`<div class="m ${m.u?"u":"a"}">${m.t}</div>`).join("")||'<div class="m a">Здравствуйте. Спросите меня о состоянии производства или выберите вопрос ниже.</div>'}</div><div class="chips">${["Что сейчас не в норме?","Почему сработала тревога?","Сделай сводку за смену","Что делать при отклонении?","Как подключить датчик?"].map(q=>`<button data-q="${q}">${q}</button>`).join("")}</div></div>`}
+};
+function answer(q){const bad=S.filter(s=>st(s)!=="ok");
+ if(/не в норме/i.test(q))return bad.length?"Сейчас вне нормы:\n"+bad.map(s=>`• ${s.n}: ${s.off?"нет данных":f(s.v,s.d)+" "+s.u} (норма ${s.lo}…${s.hi})`).join("\n"):"Все датчики в норме.";
+ if(/тревог/i.test(q))return dev.length?`Последнее: ${dev[0].s}, ${dev[0].v}, уровень «${dev[0].lv}», время ${dev[0].t}. Запись уже в журнале отклонений.`:"Тревог не было.";
+ if(/сводк/i.test(q))return`Сводка: записей в журнале ${jr.length}, из них от датчиков ${jr.filter(r=>r.src==="датчик").length}. Отклонений: ${dev.length}. Сейчас вне нормы: ${bad.length}.`;
+ if(/делать/i.test(q))return"1) Проверить причину (дверь, питание, датчик).\n2) Зафиксировать корректирующее действие в журнале.\n3) Оценить партию продукции.\n4) Если нужно, сообщить технологу.";
+ return"Подключение: датчик получает ключ в разделе «Оборудование», затем система предлагает, в какое поле журнала писать значение. Подробнее в Руководстве ZHUR."}
+function ask(q){chat.push({u:1,t:q},{t:answer(q)});render()}
+function draw(){if(tab==="dash"||tab==="tc")render(true)}
+function render(soft){if(!soft){$("#tabs").innerHTML=T.map(([k,n])=>`<button data-t="${k}" class="${tab===k?"on":""}">${n}</button>`).join("")}
+ $("#v").innerHTML=views[tab]();const c=$("#ch");c&&(c.scrollTop=1e9)}
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.t){tab=b.dataset.t;render()}if(b.dataset.sc)runSc(b.dataset.sc);if(b.dataset.q)ask(b.dataset.q)});
+document.addEventListener("submit",e=>{if(e.target.id==="jf"){e.preventDefault();const s=S.find(x=>x.id===$("#js").value),v=+$("#jv").value,o={...s,v};jr.unshift({t:now(),j:s.n,v:f(v,s.d)+" "+s.u,ok:st(o)==="ok",src:"оператор"});render()}});
+S.forEach(s=>addJ(s,"датчик"));log("Система запущена. Агент работает в офлайн-режиме.","ok");
+const h=location.hash.slice(1);if(h==="scenarios")tab="sc";if(h==="agent")tab="ag";if(h==="journals")tab="jr";if(h==="techcard")tab="tc";if(h==="deviations")tab="dev";
+render();setInterval(step,1000);
+window.zhurDemo={run:runSc,tab:t=>{tab=t;render()},ask};
+</script></body></html>

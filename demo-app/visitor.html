@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<script src="demo-shim.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Регистрация посетителя — {{COMPANY}}</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  body{background:var(--paper);}
+  .visitor-wrap{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:20px;}
+  .visitor-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:28px 24px;width:100%;max-width:420px;box-shadow:0 4px 16px rgba(0,0,0,.08);}
+  .visitor-card .vc-eyebrow{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent-dark);font-weight:bold;}
+  .visitor-card h1{font-family:var(--serif);font-size:21px;color:var(--steel-dark);margin:4px 0 16px;}
+  .visitor-card .field{margin-bottom:14px;}
+  .visitor-card .field label{display:block;font-size:12px;font-weight:600;color:var(--steel-dark);margin-bottom:5px;}
+  .visitor-card input, .visitor-card select, .visitor-card textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:8px;font-size:15px;}
+  .health-check{display:flex;align-items:flex-start;gap:10px;background:#f1efe6;border-radius:8px;padding:12px;margin:16px 0;font-size:12.5px;line-height:1.4;}
+  .health-check input{width:auto;margin-top:2px;flex-shrink:0;}
+  .vc-done{text-align:center;padding:20px 0;}
+  .vc-done .checkmark{width:56px;height:56px;border-radius:50%;background:#e7f3e9;color:#2c6534;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;font-size:28px;}
+  .vc-err{color:var(--warnborder);font-size:12.5px;margin-top:8px;min-height:16px;text-align:center;}
+</style>
+</head>
+<body>
+<div class="visitor-wrap">
+  <div class="visitor-card" id="card">
+    <div class="vc-eyebrow">{{COMPANY}}</div>
+    <h1>Регистрация посетителя</h1>
+    <p style="font-size:12.5px;color:#666;margin-top:-8px;margin-bottom:18px;">Для представителей сторонних организаций: поставщиков, подрядчиков, проверяющих (Роспотребнадзор), аудиторов. Заполните форму перед входом на территорию — вас встретит сопровождающий.</p>
+
+    <div class="field"><label>Фамилия Имя Отчество</label><input type="text" id="vFullName" placeholder="Иванов Иван Иванович"></div>
+    <div class="field"><label>Организация</label><input type="text" id="vOrg" placeholder="ООО «...» / Управление Роспотребнадзора"></div>
+    <div class="field"><label>Цель визита</label>
+      <select id="vPurpose">
+        <option value="">— выбрать —</option>
+        <option value="Поставка сырья/материалов">Поставка сырья/материалов</option>
+        <option value="Ремонт/техническое обслуживание">Ремонт/техническое обслуживание</option>
+        <option value="Проверка Роспотребнадзора">Проверка Роспотребнадзора</option>
+        <option value="Коммерческий аудит">Коммерческий аудит</option>
+        <option value="Санитарный аудит">Санитарный аудит</option>
+        <option value="__other__">Другое (указать)</option>
+      </select>
+    </div>
+    <div class="field" id="vPurposeOtherWrap" style="display:none;"><label>Уточните цель визита</label><input type="text" id="vPurposeOther"></div>
+    <div class="field"><label>Сопровождающий (к кому вы пришли)</label><select id="vEscort"><option value="">— не знаю / предупредят на месте —</option></select></div>
+
+    <label class="health-check">
+      <input type="checkbox" id="vHealthy">
+      <span>Подтверждаю, что состояние здоровья позволяет находиться на территории производства: симптомов ОРВИ, кишечных инфекций и иных заболеваний нет.</span>
+    </label>
+
+    <button class="primary" id="btnSubmit" style="width:100%;">Зарегистрироваться и войти</button>
+    <div class="vc-err" id="vErr"></div>
+  </div>
+</div>
+<script>
+  document.getElementById('vPurpose').addEventListener('change', (e) => {
+    document.getElementById('vPurposeOtherWrap').style.display = e.target.value === '__other__' ? 'block' : 'none';
+  });
+  fetch('/api/escorts').then(r => r.json()).then(list => {
+    const sel = document.getElementById('vEscort');
+    for (const u of list) { const o = document.createElement('option'); o.value = u.id; o.textContent = u.name; sel.appendChild(o); }
+  }).catch(() => {});
+  document.getElementById('btnSubmit').addEventListener('click', async () => {
+    const fullName = document.getElementById('vFullName').value.trim();
+    const organization = document.getElementById('vOrg').value.trim();
+    const purposeSel = document.getElementById('vPurpose').value;
+    const purpose = purposeSel === '__other__' ? document.getElementById('vPurposeOther').value.trim() : purposeSel;
+    const healthConfirmed = document.getElementById('vHealthy').checked;
+    const escortId = document.getElementById('vEscort').value || null;
+    const errEl = document.getElementById('vErr');
+    errEl.textContent = '';
+    if (!fullName || !organization || !purpose) { errEl.textContent = 'Заполните все поля.'; return; }
+    if (!healthConfirmed) { errEl.textContent = 'Необходимо подтвердить отсутствие симптомов заболевания для допуска на территорию.'; return; }
+    try {
+      const res = await fetch('/api/visitor-log', {
+        method: 'POST', headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({ fullName, organization, purpose, healthConfirmed, escortId })
+      });
+      const data = await res.json();
+      if (!res.ok) { errEl.textContent = data.error || 'Ошибка'; return; }
+      document.getElementById('card').innerHTML = `
+        <div class="vc-done">
+          <div class="checkmark">✓</div>
+          <h1 style="text-align:center;">Вы зарегистрированы</h1>
+          <p style="font-size:13px;color:#555;">Время визита зафиксировано. ${escortId ? "Сопровождающему отправлено уведомление — дождитесь его." : "Обратитесь к сотруднику на входе для получения санитарной одежды и инструктажа."}</p>
+        </div>`;
+    } catch (e) {
+      errEl.textContent = 'Не удалось отправить. Проверьте соединение.';
+    }
+  });
+</script>
+</body>
+</html>

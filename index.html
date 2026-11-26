@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="ru" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ZHUR — электронные журналы ХАССП, которые заполняют датчики</title>
+<meta name="description" content="Локальный сервер электронных журналов ХАССП: датчики в реальном времени, техкарты, автономный агент, отчёты для Роспотребнадзора. Работает без интернета, данные остаются у вас.">
+<meta name="theme-color" content="#0b2a52">
+<meta name="color-scheme" content="light dark">
+<script>
+try{var t=localStorage.getItem("zhur.site.theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.dataset.theme=t==="dark"?"dark":"light"}catch(e){}
+</script>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="ZHUR — электронные журналы ХАССП на локальном сервере">
+<meta property="og:description" content="Датчики сами заполняют журналы. Агент следит за нормой. Без облака и интернета.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="zhur.css">
+</head>
+<body>
+<a class="skip" href="#main">К содержанию</a>
+<div id="progress" aria-hidden="true"></div>
+<svg xmlns="http://www.w3.org/2000/svg" class="sprite" aria-hidden="true">
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></symbol>
+  <symbol id="i-box" viewBox="0 0 24 24"><path d="M3 8l9-5 9 5-9 5-9-5zM3 8v8l9 5 9-5V8M12 13v8"/></symbol>
+  <symbol id="i-feed" viewBox="0 0 24 24"><path d="M4 5h16v12H8l-4 3z"/><path d="M8 9h8M8 13h5"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 4h16v12H9l-5 4z"/><path d="M8 9h8M8 12h5"/></symbol>
+  <symbol id="i-game" viewBox="0 0 24 24"><path d="M7 8h10a5 5 0 0 1 4.7 6.7l-1 2.6a2.4 2.4 0 0 1-4.1.8L15 16H9l-1.6 2.1a2.4 2.4 0 0 1-4.1-.8l-1-2.6A5 5 0 0 1 7 8z"/><path d="M8 11v4M6 13h4M16 12h.01M18 14h.01"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.4"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 5.5a3 3 0 0 1 0 5.8M18 14.5c2.2.6 3.5 2.4 3.5 5"/></symbol>
+  <symbol id="i-factory" viewBox="0 0 24 24"><path d="M3 21V9l5 3V9l5 3V9l5 3V4h3v17z"/><path d="M7 21v-4M12 21v-4M17 21v-4"/></symbol>
+  <symbol id="i-pdf" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v5h5"/><path d="M9 17v-4h1.5a1.5 1.5 0 0 1 0 3H9M14 13v4M14 15h2"/></symbol>
+  <symbol id="i-brain" viewBox="0 0 24 24"><path d="M9 4a3 3 0 0 0-3 3v1a3 3 0 0 0-2 5 3 3 0 0 0 2 4.8V19a3 3 0 0 0 3 3 3 3 0 0 0 3-3V4a3 3 0 0 0-3 0zM15 4a3 3 0 0 1 3 3v1a3 3 0 0 1 2 5 3 3 0 0 1-2 4.8V19a3 3 0 0 1-3 3 3 3 0 0 1-3-3"/></symbol>
+  <symbol id="i-bot" viewBox="0 0 24 24"><rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 4v4M8 14h.01M16 14h.01M9 18h6"/><path d="M2 13v3M22 13v3"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="4"/></symbol>
+  <symbol id="i-coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 8h4a2 2 0 0 1 0 4H9h4a2 2 0 0 1 0 4H9M11 6v12"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 12l9 5 9-5M3 16l9 5 9-5"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 9a6 6 0 0 1 12 0c0 5 2 6 2 6H4s2-1 2-6z"/><path d="M10 20h4"/></symbol>
+  <symbol id="i-xls" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v5h5M9 12l4 6M13 12l-4 6"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></symbol>
+  <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.5-2-3.4-2.3 1a7 7 0 0 0-2-1.2L14.3 3h-4.6l-.3 2.7a7 7 0 0 0-2 1.2l-2.3-1-2 3.4 2 1.5A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.5 2 3.4 2.3-1a7 7 0 0 0 2 1.2l.3 2.7h4.6l.3-2.7a7 7 0 0 0 2-1.2l2.3 1 2-3.4-2-1.5c.1-.4.1-.8.1-1.2z"/></symbol>
+  <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 1-1 1.7v.5M12 17h.01"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h16M14 6l6 6-6 6"/></symbol>
+  <symbol id="i-in" viewBox="0 0 24 24"><path d="M14 3h6v18h-6"/><path d="M3 12h11M10 8l4 4-4 4"/></symbol>
+  <symbol id="i-out" viewBox="0 0 24 24"><path d="M10 3H4v18h6"/><path d="M21 12H10M14 8l4 4-4 4"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></symbol>
+  <symbol id="i-print" viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 18H4v-7h16v7h-2"/><rect x="7" y="14" width="10" height="7"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 15a8 8 0 0 1-11-11 8 8 0 1 0 11 11z"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M2 8a15 15 0 0 1 20 0M5 12a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M12 20h.01"/></symbol>
+  <symbol id="i-server" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="6" rx="2"/><rect x="3" y="14" width="18" height="6" rx="2"/><path d="M7 7h.01M7 17h.01M11 7h6M11 17h6"/></symbol>
+  <symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></symbol>
+  <symbol id="i-backup" viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5l2 2M20 12a8 8 0 0 1-14 5l-2-2"/><path d="M20 4v5h-5M4 20v-5h5"/></symbol>
+  <symbol id="i-api" viewBox="0 0 24 24"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4M14 4l-4 16"/></symbol>
+  <symbol id="i-telegram" viewBox="0 0 24 24"><path d="M21 4L3 11l5 2 2 6 4-4 5 3z"/><path d="M8 13l8-5"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10 5h4M11 19h2"/></symbol>
+  <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></symbol>
+  <symbol id="i-kiosk" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h5M8 15h8"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.5"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s7-6 7-12a7 7 0 1 0-14 0c0 6 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3l10 18H2z"/><path d="M12 9v5M12 17h.01"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9z"/></symbol>
+  <symbol id="i-zap" viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.7L20 8M20 3v5h-5"/></symbol>
+  <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9"/><path d="M19 14v6H4V5h6"/></symbol>
+  <symbol id="i-people" viewBox="0 0 24 24"><circle cx="12" cy="7" r="3.5"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="8" cy="18" r="2"/></symbol>
+</svg>
+
+
+<header class="top" id="top">
+  <div class="wrap top-inner">
+    <a class="brand" href="#top" aria-label="ZHUR — на главную">
+      <img src="icons/icon.svg" width="32" height="32" alt="">
+      <span class="brand-text">ZHUR</span>
+      <span class="brand-sub">журналы ХАССП</span>
+    </a>
+    <nav class="nav" id="nav" aria-label="Основная навигация"><a href="#pain">Зачем</a><a href="#production">Для производства</a><a href="#real">Интерфейс</a><a href="demo.html"><b>Демо</b></a><a href="#benefits">Выгода</a><a href="#why">Под заказ</a><a href="#author">Разработчик</a><a href="#contact">Внедрение</a></nav>
+    <div class="tools">
+      <button class="icon-btn install-btn" id="installBtn" type="button" title="Установить приложение" aria-label="Установить приложение" hidden><svg><use href="#i-download"/></svg></button>
+      <button class="icon-btn" id="themeBtn" type="button" title="Сменить тему" aria-label="Сменить тему"><svg class="ico-sun"><use href="#i-sun"/></svg><svg class="ico-moon"><use href="#i-moon"/></svg></button>
+      <a class="btn btn-primary btn-sm nav-demo" href="#contact"><svg><use href="#i-play"/></svg>Пилот 30 дней</a>
+      <button class="icon-btn burger" id="burger" type="button" aria-label="Меню" aria-expanded="false" aria-controls="mobileNav"><svg><use href="#i-menu"/></svg></button>
+    </div>
+  </div>
+  <div class="mobile-nav" id="mobileNav" hidden>
+    <div class="wrap">
+      <a href="#pain">Зачем</a><a href="#production">Для производства</a><a href="#real">Интерфейс</a><a href="demo.html"><b>Демо</b></a><a href="#benefits">Выгода</a><a href="#why">Под заказ</a><a href="#author">Разработчик</a><a href="#contact">Внедрение</a>
+      <a class="btn btn-primary" href="#contact">Заказать пилот на 30 дней</a>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+<section class="hero" aria-labelledby="heroTitle">
+  <div class="hero-glow" aria-hidden="true"></div>
+  <div class="hero-grid-lines" aria-hidden="true"></div>
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <div class="eyebrow"><span class="dot"></span> Локальный сервер · датчики · агент</div>
+      <h1 id="heroTitle">Журналы ХАССП, которые <span class="hl">заполняются сами</span></h1>
+      <p class="lead">ZHUR — центр управления пищевым производством в вашей сети Wi-Fi. Датчики пишут температуру, pH и вес прямо в журналы, агент ловит отклонения раньше проверки, а Роспотребнадзору вы отдаёте готовый PDF. Без интернета и без аренды облака.</p>
+      <div class="chips">
+        <span class="chip"><svg><use href="#i-server"/></svg>Своя база SQLite</span>
+        <span class="chip"><svg><use href="#i-wifi"/></svg>Работает офлайн</span>
+        <span class="chip"><svg><use href="#i-bell"/></svg>Датчики и тревоги</span>
+        <span class="chip"><svg><use href="#i-pdf"/></svg>Excel и PDF</span>
+        <span class="chip"><svg><use href="#i-grid"/></svg>PWA: ПК, планшет, телефон</span>
+      </div>
+      <div class="cta-row">
+        <a class="btn btn-primary btn-lg" href="#contact"><svg><use href="#i-play"/></svg>Пилот на 30 дней</a>
+        <a class="btn btn-ghost-dark btn-lg" href="demo.html"><svg><use href="#i-play"/></svg>Войти в демо-версию</a>
+      </div>
+      <p class="hero-note">Версия <b>3.10.3</b> · демо-вход: <b>demo / demo</b> · проверки <b>npm test</b> в комплекте.</p>
+    </div>
+    <div class="hero-visual">
+      <div class="app-window" aria-label="Демонстрация дашборда ZHUR (симуляция)">
+        <div class="app-top"><span class="app-brand">ZHUR</span><span class="app-sep">·</span><span class="app-title">ДАШБОРД</span><span class="live"><i></i>live</span><span class="app-time" id="heroClock">10:30:00</span></div>
+        <div class="app-body">
+          <div class="app-headline"><div><span class="app-kicker">Цех соусов · симуляция</span><b class="app-big" id="zStatus">Всё в норме</b></div><span class="app-badge ok" id="zBadge">0 отклонений</span></div>
+          <div class="app-list-head"><span>Датчик</span><span>значение · норма</span></div>
+          <div class="app-list" id="zSensors"></div>
+          <p class="sim-note">Цифры на карточке симулируются прямо в браузере. Нажмите «Спровоцировать сбой», чтобы увидеть реакцию.</p>
+          <button class="btn btn-ghost-dark btn-sm" id="zBreak" type="button">Спровоцировать сбой холодильника</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="pain">
+  <div class="wrap">
+    <div class="section-head center"><div class="eyebrow">Зачем это нужно</div><h2>Бумажные журналы — <span class="hl-light">главная уязвимость</span> на проверке</h2></div>
+    <div class="zgrid g3">
+      <article class="card"><h3>«Нарисованные» цифры</h3><p>Температуру в журнал вписывают по памяти в конце смены. Инспектор это видит. Датчик не ошибается и не забывает.</p></article>
+      <article class="card"><h3>Отклонение заметили поздно</h3><p>Камера ночью ушла в плюс, а утром продукт уже в работе. ZHUR поднимает тревогу сразу, а не на проверке.</p></article>
+      <article class="card"><h3>Облако, которое не всегда доступно</h3><p>Если интернет пропал, журналы не должны останавливаться. Здесь сервер стоит у вас, а облако — лишь дополнение.</p></article>
+    </div>
+  </div>
+</section>
+
+<section class="section section-soft" id="production">
+  <div class="wrap">
+    <div class="section-head center"><div class="eyebrow">Для реального производства</div><h2>ZHUR создавался под условия <span class="hl-light">реального производства</span></h2><p class="lead">Это не учебная программа и не «ещё одна таблица». Система проектировалась вокруг того, как на самом деле устроен пищевой цех: требования ХАССП и Роспотребнадзора, цеха с разной оснасткой, Wi-Fi вместо проводов, сотрудники с планшетом в руках и ночные сбои оборудования. Поэтому она работает локально, без интернета, и не даёт «поправить» запись задним числом.</p></div>
+    <div class="zgrid g2 gal"><figure class="card shot"><a href="img/info-production.webp" target="_blank" rel="noopener"><img src="img/info-production.webp" alt="ZHUR на производстве: датчики, сервер, Wi-Fi цеха, планшеты и терминалы" loading="lazy"></a><figcaption>Схема: датчики (температура, вес, УФ, pH) передают данные на сервер в офисе, а сотрудники видят их на планшете, телефоне и терминале. Данные хранятся локально, интернет не нужен, журналы заполняются сами.</figcaption></figure><figure class="card shot"><a href="img/info-server.webp" target="_blank" rel="noopener"><img src="img/info-server.webp" alt="Сервер ZHUR на территории производства" loading="lazy"></a><figcaption>Сервер стоит в офисе на территории предприятия, а цеха подключены к нему по Wi-Fi сети предприятия.</figcaption></figure><figure class="card shot"><a href="img/info-how.webp" target="_blank" rel="noopener"><img src="img/info-how.webp" alt="Как работает ZHUR: сервер, Wi-Fi, датчики, устройства, агент" loading="lazy"></a><figcaption>Сервер, Wi-Fi, датчики, устройства и агент работают как единая система внутри вашей сети.</figcaption></figure><figure class="card shot"><a href="img/info-devices.webp" target="_blank" rel="noopener"><img src="img/info-devices.webp" alt="Сотрудники работают с любого устройства" loading="lazy"></a><figcaption>Терминал, планшет, телефон или ПК: всё состояние оборудования и процессов показывается в реальном времени.</figcaption></figure><figure class="card shot"><a href="img/info-realtime.webp" target="_blank" rel="noopener"><img src="img/info-realtime.webp" alt="Всё в реальном времени" loading="lazy"></a><figcaption>Холодильники, линии и этапы, отклонения, УФ и ресурс ламп под контролем круглосуточно. Дашборд, партии, агент и выгрузка PDF.</figcaption></figure><figure class="card shot"><a href="img/info-before-defect.webp" target="_blank" rel="noopener"><img src="img/info-before-defect.webp" alt="Раньше, чем брак" loading="lazy"></a><figcaption>Датчик фиксирует отклонение, агент уведомляет, процесс можно остановить или изменить. Меньше бумаги, раньше вмешательство, журналы готовы к проверке.</figcaption></figure></div>
+    <p class="center" style="margin-top:22px"><a class="btn btn-primary btn-lg" href="demo.html"><svg><use href="#i-play"/></svg>Зайти в демо-версию</a></p>
+  </div>
+</section>
+
+<section class="section" id="how">
+  <div class="wrap">
+    <div class="section-head center"><div class="eyebrow">Как работает</div><h2>Четыре шага от датчика до <span class="hl-light">проверки</span></h2></div>
+    <div class="zgrid g4">
+      <article class="card step"><span class="step-n">1</span><h3>Установка</h3><p><code>start.bat</code> или <code>./start.sh</code>, адрес из консоли открывается с любого устройства в Wi-Fi.</p></article>
+      <article class="card step"><span class="step-n">2</span><h3>Подключение</h3><p>Датчики, весы, реле и контроллеры. Для них есть прошивки и схемы подключения в Руководстве.</p></article>
+      <article class="card step"><span class="step-n">3</span><h3>Сопоставление</h3><p>Система сама предлагает, какое поле журнала заполнит каждый датчик. Вы только подтверждаете.</p></article>
+      <article class="card step"><span class="step-n">4</span><h3>Контроль и отчёт</h3><p>Агент следит за нормой, журналы пишутся сами, PDF за день, партию, неделю или месяц — по кнопке.</p></article>
+    </div>
+  </div>
+</section>
+
+
+<section class="section" id="real">
+  <div class="wrap">
+    <div class="section-head center"><div class="eyebrow">Реальный интерфейс</div><h2>Так выглядит <span class="hl-light">настоящий ZHUR</span></h2><p class="lead">Скриншоты программы ZHUR v3.10.3 на демонстрационных данных: тестовые датчики, одна партия соуса и отклонение в процессе. Нажмите на снимок, чтобы открыть его крупно. Тот же интерфейс можно потрогать самому: логин <b>demo</b>, пароль <b>demo</b>.</p><p class="center"><a class="btn btn-primary" href="demo.html"><svg><use href="#i-play"/></svg>Открыть демо-версию</a></p></div>
+    <div class="zgrid g2 gal"><figure class="card shot"><a href="img/real-dashboard.webp" target="_blank" rel="noopener"><img src="img/real-dashboard.webp" alt="Дашборд «Производство сейчас»" loading="lazy"></a><figcaption><b>Дашборд «Производство сейчас».</b> Тревоги, датчики онлайн, партии в работе и лампы в одном экране. Ниже агент показывает, что требует внимания, а сотрудник отвечает «Принял» или «Не критично».</figcaption></figure><figure class="card shot"><a href="img/real-sensors.webp" target="_blank" rel="noopener"><img src="img/real-sensors.webp" alt="Датчики" loading="lazy"></a><figcaption><b>Датчики.</b> Карточки всех датчиков с графиками и нормой. Отклонение сразу выделено красным баннером, настройка и прошивка ESP32 доступны с карточки.</figcaption></figure><figure class="card shot"><a href="img/real-processes.webp" target="_blank" rel="noopener"><img src="img/real-processes.webp" alt="Процессы и партии" loading="lazy"></a><figcaption><b>Процессы и партии.</b> Запуск партии по техкарте, этапы с временем и температурой, контроль «31 мин из 25 мин» и отметка отклонения. Журнал ПР-01 заполняется сам.</figcaption></figure><figure class="card shot"><a href="img/real-agent.webp" target="_blank" rel="noopener"><img src="img/real-agent.webp" alt="Агент" loading="lazy"></a><figcaption><b>Агент.</b> Чат с агентом и лента его событий: оборудование не выполняет команду, этап идёт дольше плана, ресурс лампы на исходе. Работает и без нейросети.</figcaption></figure><figure class="card shot"><a href="img/real-journals-list.webp" target="_blank" rel="noopener"><img src="img/real-journals-list.webp" alt="Все журналы цехов" loading="lazy"></a><figcaption><b>Все журналы цехов.</b> Журналы сгруппированы по цехам. Набор журналов у каждого цеха свой.</figcaption></figure><figure class="card shot"><a href="img/real-journal-open.webp" target="_blank" rel="noopener"><img src="img/real-journal-open.webp" alt="Электронный журнал" loading="lazy"></a><figcaption><b>Электронный журнал.</b> Форма записи с датой, партией и ответственными сотрудниками, как в бумажном журнале, но с проверками и аудитом.</figcaption></figure><figure class="card shot"><a href="img/real-master.webp" target="_blank" rel="noopener"><img src="img/real-master.webp" alt="Мастер подключения датчика" loading="lazy"></a><figcaption><b>Мастер подключения датчика.</b> Подключение за три шага: выбрать тип датчика, проверить связь, добавить лампу или реле. Не нужно писать код.</figcaption></figure><figure class="card shot"><a href="img/real-connectors.webp" target="_blank" rel="noopener"><img src="img/real-connectors.webp" alt="Подключения" loading="lazy"></a><figcaption><b>Подключения.</b> API-ключи для нейросетей и программ, Telegram, Supabase и доступ из браузера (CORS). Всё необязательно и настраивается в интерфейсе.</figcaption></figure><figure class="card shot"><a href="img/real-guide.webp" target="_blank" rel="noopener"><img src="img/real-guide.webp" alt="Руководство в программе" loading="lazy"></a><figcaption><b>Руководство в программе.</b> Быстрый старт на 10 минут, инструкция администратора, схемы подключения и прошивки. Документация встроена прямо в ZHUR.</figcaption></figure><figure class="card shot shot-m"><a href="img/real-mobile.webp" target="_blank" rel="noopener"><img src="img/real-mobile.webp" alt="Телефон и планшет" loading="lazy"></a><figcaption><b>Телефон и планшет.</b> Тот же дашборд на смартфоне: нижнее меню, карточки тревог. Устанавливается как PWA.</figcaption></figure></div>
+  </div>
+</section>
+
+<section class="section section-dark" id="demo">
+  <div class="wrap">
+    <div class="section-head center"><div class="eyebrow">Мини-демо</div><h2>Нажимайте и <span class="hl-light">смотрите, как реагирует система</span></h2><p class="lead">Это интерактивная демо-версия интерфейса: данные симулируются в браузере. Запускайте сценарии кнопками или внутри окна, листайте вкладки, пишите записи в журнал, спрашивайте агента.</p></div>
+    <div class="scn-bar" id="scnBar">
+      <button class="btn btn-primary btn-sm" data-run="door">Дверь камеры открыта</button>
+      <button class="btn btn-ghost-dark btn-sm" data-run="cool">Остывание соуса</button>
+      <button class="btn btn-ghost-dark btn-sm" data-run="uv">Человек в зоне УФ</button>
+      <button class="btn btn-ghost-dark btn-sm" data-run="off">Потеря связи датчика</button>
+      <button class="btn btn-ghost-dark btn-sm" data-run="ph">pH ушёл</button>
+      <button class="btn btn-ghost-dark btn-sm" data-run="reset">Сброс</button>
+    </div>
+    <div class="demo-frame"><iframe id="demoFrame" src="demo/index.html" title="Демо ZHUR" loading="lazy"></iframe></div>
+    <p class="center" style="margin-top:12px"><a class="text-link" href="demo/index.html" target="_blank" rel="noopener">Открыть демо на весь экран <svg><use href="#i-external"/></svg></a></p>
+  </div>
+</section>
+
+<section class="section" id="scenarios">
+  <div class="wrap">
+    <div class="section-head center"><div class="eyebrow">Сценарии работы датчиков</div><h2>Что происходит, когда <span class="hl-light">что-то идёт не так</span></h2></div>
+    <div class="zgrid g3">
+      <article class="card"><span class="step-n">1</span><h3>Дверь камеры открыта</h3><p>Датчик видит рост температуры, система пишет отклонение в журнал, агент определяет уровень: «выход за норму» или «тревога».</p><button class="btn btn-ghost btn-sm" data-run="door">Показать в демо</button></article>
+      <article class="card"><span class="step-n">2</span><h3>Остывание соуса</h3><p>Этапы техкарты переключаются сами. Журнал ПР-01 заполняется без оператора, скорость охлаждения контролируется.</p><button class="btn btn-ghost btn-sm" data-run="cool">Показать в демо</button></article>
+      <article class="card"><span class="step-n">3</span><h3>Человек в зоне УФ</h3><p>Датчик присутствия мгновенно отключает лампу, когда зона свободна, включение идёт по расписанию.</p><button class="btn btn-ghost btn-sm" data-run="uv">Показать в демо</button></article>
+      <article class="card"><span class="step-n">4</span><h3>Потеря связи датчика</h3><p>Нет данных — значит тревога. Система не выдумывает цифры, а фиксирует сбой и предупреждает.</p><button class="btn btn-ghost btn-sm" data-run="off">Показать в демо</button></article>
+      <article class="card"><span class="step-n">5</span><h3>pH вне техкарты</h3><p>Кислотность вышла за границы: технолог получает тревогу, а партия помечается для решения.</p><button class="btn btn-ghost btn-sm" data-run="ph">Показать в демо</button></article>
+      <article class="card"><span class="step-n">6</span><h3>Проверка Роспотребнадзора</h3><p>Нужен журнал за месяц: PDF и Excel формируются по кнопке, а записи нельзя задним числом поправить.</p><a class="btn btn-ghost btn-sm" href="#contact">Заказать показ</a></article>
+    </div>
+  </div>
+</section>
+
+<section class="section section-soft" id="gallery">
+  <div class="wrap">
+    <div class="section-head center"><div class="eyebrow">Скриншоты демо</div><h2>Кадры <span class="hl-light">интерактивного демо</span></h2><p class="lead">Эти кадры сняты с интерактивного демо выше (упрощённая симуляция). Рабочий интерфейс на вашем производстве настраивается под ваши журналы и цеха.</p></div>
+    <div class="zgrid g2 gal">
+      <figure class="card shot"><img src="img/shot-dashboard.webp" alt="Дашборд" loading="lazy"><figcaption><b>Дашборд в реальном времени.</b> Все датчики цеха на одном экране: значение, норма, график. Цвет рамки сразу показывает состояние.</figcaption></figure>
+      <figure class="card shot"><img src="img/shot-alarm.webp" alt="Тревога" loading="lazy"><figcaption><b>Тревога и события агента.</b> Отклонение подсвечено, а лента событий объясняет, что произошло и что записано в журнал.</figcaption></figure>
+      <figure class="card shot"><img src="img/shot-journal.webp" alt="Журнал" loading="lazy"><figcaption><b>Электронный журнал.</b> Записи датчиков и операторов вместе, источник виден. Удалить запись нельзя.</figcaption></figure>
+      <figure class="card shot"><img src="img/shot-deviations.webp" alt="Отклонения" loading="lazy"><figcaption><b>Журнал отклонений.</b> Все выходы за норму собираются автоматически с уровнем и временем, это основа для корректирующих действий.</figcaption></figure>
+      <figure class="card shot"><img src="img/shot-techcard.webp" alt="Техкарта" loading="lazy"><figcaption><b>Техкарта и этапы.</b> Процесс идёт по этапам: нагрев, остывание, хранение. Контролируются время и температура.</figcaption></figure>
+      <figure class="card shot"><img src="img/shot-agent.webp" alt="Агент" loading="lazy"><figcaption><b>Агент-помощник.</b> Отвечает по текущему состоянию производства, делает сводку смены, подсказывает порядок действий.</figcaption></figure>
+      <figure class="card shot"><img src="img/shot-scenarios.webp" alt="Сценарии" loading="lazy"><figcaption><b>Сценарии для обучения.</b> Сотрудники отрабатывают реакцию на сбой без риска для продукции.</figcaption></figure>
+      <figure class="card shot shot-m"><img src="img/shot-mobile.webp" alt="Телефон" loading="lazy"><figcaption><b>Телефон и планшет.</b> Тот же дашборд на экране смартфона: удобно обходить цех и смотреть тревоги.</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="photos">
+  <div class="wrap">
+    <div class="section-head center"><div class="eyebrow">Где работает</div><h2>Цех, камера, кухня, <span class="hl-light">планшет у входа</span></h2><p class="lead">Здесь стоят иллюстрации. Положите свои фотографии в <code>img/photos/</code> с теми же именами (kitchen.jpg, fridge.jpg, cafe.jpg, tablet.jpg), и они заменят картинки автоматически.</p></div>
+    <div class="zgrid g4 ph">
+      <figure class="card"><img src="img/photos/kitchen.jpg" onerror="this.onerror=null;this.src='img/ill-kitchen.svg'" alt="Производственный цех" loading="lazy"><figcaption>Производственный цех: линия, весы, котёл с датчиками.</figcaption></figure>
+      <figure class="card"><img src="img/photos/fridge.jpg" onerror="this.onerror=null;this.src='img/ill-fridge.svg'" alt="Камера хранения" loading="lazy"><figcaption>Камера хранения: температура и влажность без обходов.</figcaption></figure>
+      <figure class="card"><img src="img/photos/cafe.jpg" onerror="this.onerror=null;this.src='img/ill-cafe.svg'" alt="Кафе и ресторан" loading="lazy"><figcaption>Кафе и ресторан: журналы без бумаги на кухне.</figcaption></figure>
+      <figure class="card"><img src="img/photos/tablet.jpg" onerror="this.onerror=null;this.src='img/ill-tablet.svg'" alt="Планшет" loading="lazy"><figcaption>Планшет или киоск у входа в цех для сотрудников.</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="section section-soft" id="benefits">
+  <div class="wrap">
+    <div class="section-head center"><div class="eyebrow">Выгода</div><h2>Четыре причины <span class="hl-light">внедрить ZHUR</span></h2></div>
+    <div class="zgrid g2">
+      <article class="card ben"><svg class="zi"><use href="#i-doc"/></svg><h3>Всё задокументировано</h3><p>Журналы ХАССП, отклонения и действия сотрудников хранятся в одной базе с аудитом. К проверке вы приходите с PDF и Excel, а не с папками.</p><img src="img/real-journal-open.webp" alt="" loading="lazy"></article>
+      <article class="card ben"><svg class="zi"><use href="#i-gear"/></svg><h3>Автоматизация рутины</h3><p>Датчики пишут значения сами, сотрудники не бегают с карандашом. Время уходит на работу, а не на бумагу.</p><img src="img/real-processes.webp" alt="" loading="lazy"></article>
+      <article class="card ben"><svg class="zi"><use href="#i-shield"/></svg><h3>Контроль производства</h3><p>Руководитель видит цех в реальном времени и получает тревоги сразу, а не утром. Отклонение фиксируется вместе с корректирующим действием.</p><img src="img/real-dashboard.webp" alt="" loading="lazy"></article>
+      <article class="card ben"><svg class="zi"><use href="#i-brain"/></svg><h3>ИИ и нейросеть помогают людям</h3><p>Агент делает сводки, объясняет тревоги и подсказывает порядок действий. Он работает и без нейросети, а с ней понимает речь и выполняет команды.</p><img src="img/real-agent.webp" alt="" loading="lazy"></article>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="why">
+  <div class="wrap">
+    <div class="section-head center"><div class="eyebrow">Коробка или под заказ</div><h2>Готовая версия есть, но <span class="hl-light">под ваше производство лучше</span></h2><p class="lead">Коробочная версия запускается за день. Под заказ мы настраиваем её под ваши журналы, оборудование и людей, поэтому она работает как часть производства, а не как ещё одна программа.</p></div>
+    <div class="table-wrap"><table class="ztable"><thead><tr><th></th><th>Из коробки</th><th>Под заказ</th></tr></thead><tbody>
+      <tr><td>Журналы</td><td>Стандартный набор</td><td class="yes">Ваши формы и журналы каждого цеха</td></tr>
+      <tr><td>Датчики</td><td>Базовое подключение</td><td class="yes">Схема под ваше оборудование, прошивки, сопоставление полей</td></tr>
+      <tr><td>Техкарты</td><td>Импорт вручную</td><td class="yes">Загрузка ваших техкарт, нормы и этапы</td></tr>
+      <tr><td>Тревоги</td><td>Типовые пороги</td><td class="yes">Пороги и уровни под ваши продукты</td></tr>
+      <tr><td>Обучение</td><td>Руководство</td><td class="yes">Обучение персонала и сценарии под ваши сбои</td></tr>
+      <tr><td>Поддержка</td><td>Своими силами</td><td class="yes">Сопровождение и доработки</td></tr>
+    </tbody></table></div>
+    <div class="zgrid g3" style="margin-top:22px">
+      <article class="card seg"><img src="img/ill-kitchen.svg" alt="Производство" loading="lazy"><h3>Производство</h3><p>Линии, партии, техкарты, весы и pH. Прослеживаемость и отчёты для проверок.</p></article>
+      <article class="card seg"><img src="img/ill-fridge.svg" alt="HoReCa" loading="lazy"><h3>ХоРеКа</h3><p>Холодильные камеры, бары, кухни. Температура без обходов, тревога при сбое.</p></article>
+      <article class="card seg"><img src="img/ill-cafe.svg" alt="Общепит" loading="lazy"><h3>Общепит</h3><p>Журналы бракеража, температуры и УФ-ламп в планшете, без бумаги на кухне.</p></article>
+    </div>
+    <p class="center" style="margin-top:20px"><a class="btn btn-primary btn-lg" href="#contact">Обсудить установку под заказ</a></p>
+  </div>
+</section>
+
+<section class="section" id="features">
+  <div class="wrap">
+    <div class="section-head center"><div class="eyebrow">Возможности</div><h2>Всё, что нужно <span class="hl-light">технологу и директору</span></h2></div>
+    <div class="zgrid g3">
+      <article class="card"><svg class="zi"><use href="#i-doc"/></svg><h3>Электронные журналы</h3><p>Свой набор журналов для каждого цеха. Сотрудники заполняют их параллельно с датчиками, но удалить запись не могут.</p></article>
+      <article class="card"><svg class="zi"><use href="#i-bell"/></svg><h3>Датчики реального времени</h3><p>Термопара K, PT100/PT1000, термистор, ИК, влажность, pH, весы, сканер, присутствие, реле.</p></article>
+      <article class="card"><svg class="zi"><use href="#i-chart"/></svg><h3>Дашборд live</h3><p>Графики датчиков, оборудование и лампы, процессы и события агента обновляются сами.</p></article>
+      <article class="card"><svg class="zi"><use href="#i-layers"/></svg><h3>Техкарты и процессы</h3><p>Этапы, время, температура набора и выдержки, pH, масса. Импорт из Excel, JSON или текста. Нарушения скорости и температуры подсвечиваются.</p></article>
+      <article class="card"><svg class="zi"><use href="#i-shield"/></svg><h3>Журнал отклонений</h3><p>Все выходы за норму попадают в журнал отклонений с уровнями «на грани», «превышает», «тревога».</p></article>
+      <article class="card"><svg class="zi"><use href="#i-gear"/></svg><h3>Оборудование по правилам</h3><p>УФ-лампы по расписанию или присутствию, учёт ресурса, отключение при людях и потере данных.</p></article>
+      <article class="card"><svg class="zi"><use href="#i-users"/></svg><h3>Стена и сотрудники</h3><p>Сотрудники регистрируются по QR-коду, пишут на «стену» с фото, аудио и видео, доступ ограничен цехом.</p></article>
+      <article class="card"><svg class="zi"><use href="#i-pdf"/></svg><h3>Отчёты для проверки</h3><p>Печать и экспорт в PDF и настоящий .xlsx за день, партию, неделю и месяц.</p></article>
+      <article class="card"><svg class="zi"><use href="#i-factory"/></svg><h3>Под каждую компанию</h3><p>Название, адрес, директор и тех. данные ставятся при установке. Один продукт — много предприятий.</p></article>
+    </div>
+  </div>
+</section>
+
+<section class="section section-dark" id="norm">
+  <div class="wrap">
+    <div class="section-head center"><div class="eyebrow">Интерактив</div><h2>Как агент оценивает <span class="hl-light">отклонение</span></h2><p class="lead">Норма холодильной камеры: от 0 до +6 °C. Двигайте ползунок и смотрите, что произойдёт. Уровни условные, а в программе пороги настраиваются на каждый датчик.</p></div>
+    <div class="norm-box">
+      <div class="norm-val"><b id="nVal">+3.0</b><span>°C</span></div>
+      <input type="range" id="nRange" min="-10" max="14" step="0.5" value="3" aria-label="Температура камеры">
+      <div class="norm-res" id="nRes"></div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="agent">
+  <div class="wrap">
+    <div class="section-head center"><div class="eyebrow">Автономный агент</div><h2>Умный даже <span class="hl-light">без нейросети</span></h2></div>
+    <div class="zgrid g3">
+      <article class="card"><svg class="zi"><use href="#i-bot"/></svg><h3>Без интернета</h3><p>Встроенный «мозг» работает на правилах и статистике: охлаждение камер, тренды, ресурс ламп, безопасность УФ.</p></article>
+      <article class="card"><svg class="zi"><use href="#i-brain"/></svg><h3>С любой нейросетью</h3><p>Подключите свою модель по API-ключу: она понимает речь, отвечает в чате и выполняет команды. Работает с локального ПК.</p></article>
+      <article class="card"><svg class="zi"><use href="#i-history"/></svg><h3>Память и прогноз</h3><p>Агент помнит историю, сравнивает месяц с месяцем и прогнозирует объём базы.</p></article>
+    </div>
+  </div>
+</section>
+
+<section class="section section-soft" id="system">
+  <div class="wrap">
+    <div class="section-head center"><div class="eyebrow">Система</div><h2>Локально по умолчанию, <span class="hl-light">облако по желанию</span></h2></div>
+    <div class="zgrid g2">
+      <article class="card"><h3>Что внутри</h3><ul class="ticks"><li>Node.js + Express, база SQLite</li><li>PWA для ПК, телефона и планшета, режим киоска</li><li>Вход и регистрация только на локальном сервере</li><li>Роли и доступ по цехам, журнал аудита</li><li>Резервные копии и лицензирование</li></ul></article>
+      <article class="card"><h3>Коннекторы (необязательно)</h3><ul class="ticks"><li>API для нейросетей: openapi и manifest</li><li>Telegram: ежедневный отчёт и тревоги</li><li>Netlify: удалённый дашборд</li><li>Supabase: зеркало данных</li><li>Webhook; очередь отправки не теряет данные без сети</li></ul></article>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="compare">
+  <div class="wrap">
+    <div class="section-head center"><div class="eyebrow">Сравнение</div><h2>ZHUR и <span class="hl-light">облачные журналы</span></h2></div>
+    <div class="table-wrap"><table class="ztable"><thead><tr><th></th><th>ZHUR</th><th>Облачные журналы</th><th>Бумага</th></tr></thead><tbody>
+      <tr><td>Работа без интернета</td><td class="yes">Да</td><td class="no">Нет</td><td class="yes">Да</td></tr>
+      <tr><td>Данные остаются у вас</td><td class="yes">Да</td><td class="no">Нет</td><td class="yes">Да</td></tr>
+      <tr><td>Автозапись с датчиков</td><td class="yes">Да</td><td>Частично</td><td class="no">Нет</td></tr>
+      <tr><td>Тревога об отклонении</td><td class="yes">Сразу</td><td>Да</td><td class="no">Нет</td></tr>
+      <tr><td>Оплата</td><td>Лицензия навсегда</td><td>Подписка</td><td>Бумага и время</td></tr>
+    </tbody></table></div>
+  </div>
+</section>
+
+<section class="section section-soft" id="faq">
+  <div class="wrap faq-wrap">
+    <div class="section-head center"><div class="eyebrow">Вопросы</div><h2>Что обычно <span class="hl-light">спрашивают</span></h2></div>
+    <div class="faq-list">
+      <details class="faq-item"><summary>Нужен ли интернет?</summary><p>Нет. Сервер, журналы, датчики и агент работают в локальной сети. Интернет нужен лишь необязательным коннекторам вроде Telegram.</p></details>
+      <details class="faq-item"><summary>Что установить на сервер?</summary><p>Достаточно ПК с Windows или Linux: Node.js и запуск <code>start.bat</code> либо <code>./start.sh</code>. Есть установщик Windows.</p></details>
+      <details class="faq-item"><summary>Сотрудник может удалить запись?</summary><p>Нет. Записи не удаляются, а изменения фиксируются в журнале аудита.</p></details>
+      <details class="faq-item"><summary>Подойдёт ли нашей компании?</summary><p>Да. Название, адрес, директор и набор журналов задаются отдельно для каждого предприятия и цеха.</p></details>
+      <details class="faq-item"><summary>Как оплачивается?</summary><p>Лицензия навсегда, внедрение, ежегодная поддержка и дополнительные модули. Сначала можно взять пилот на 30 дней.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="author">
+  <div class="wrap">
+    <div class="section-head center"><div class="eyebrow">Разработчик</div><h2>Кто стоит <span class="hl-light">за ZHUR</span></h2></div>
+    <div class="dev-grid">
+      <figure class="dev-photo"><img src="img/author.webp" alt="Александр Смолянинов (ASV_PROD), разработчик ZHUR" loading="lazy"><figcaption>Александр Смолянинов · ASV_PROD</figcaption></figure>
+      <div class="dev-copy">
+        <p><b>Александр Смолянинов (Алекс, ASV_PROD)</b> — технолог пищевого производства и разработчик ZHUR. В повседневной работе отвечает за требования ХАССП и Роспотребнадзора, поэтому знает, как журналы, проверки и отклонения выглядят в цеху, а не в учебнике.</p>
+        <p>ZHUR вырос из этой практики: какие записи реально нужны, где сотрудники ошибаются, что должно сработать ночью без людей. Поэтому система локальная, понятная технологу и не зависит от интернета.</p>
+        <p>Параллельно Алекс работает как независимый AI-дизайнер и автор методики промптов. Отсюда подход к агенту в ZHUR: он полезен сам по себе, по правилам и без нейросети, а подключённая модель усиливает его, а не заменяет контроль человека.</p>
+        <p>Как разработчик Алекс растёт на реальных задачах: программы для производства он строит как работающие системы, а не учебные примеры.</p>
+        <div class="contact-channels">
+          <a class="text-link" href="https://t.me/ASV_PROD" target="_blank" rel="noopener"><svg><use href="#i-telegram"/></svg>Telegram @ASV_PROD</a>
+          <a class="text-link" href="https://vk.com/smolyaninovchef" target="_blank" rel="noopener"><svg><use href="#i-external"/></svg>ВКонтакте</a>
+          <a class="text-link" href="https://github.com/smol0901-jpg" target="_blank" rel="noopener"><svg><use href="#i-external"/></svg>GitHub</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="contact">
+  <div class="wrap">
+    <div class="section-head center"><div class="eyebrow">Следующий шаг</div><h2>Запустим пилот на <span class="hl-light">вашем цехе</span></h2></div>
+    <div class="contact-grid">
+      <div class="contact-copy">
+        <h3>Обсудим ваше производство</h3>
+        <p>Расскажите, какие журналы ведёте и какое оборудование есть. Предложим схему датчиков и формат пилота.</p>
+        <div class="contact-channels">
+          <a class="text-link" href="mailto:smol0901@gmail.com"><svg><use href="#i-mail"/></svg>smol0901@gmail.com</a>
+          <a class="text-link" href="https://t.me/ASV_PROD" target="_blank" rel="noopener"><svg><use href="#i-telegram"/></svg>@ASV_PROD</a>
+          <a class="text-link" href="https://vk.com/smolyaninovchef" target="_blank" rel="noopener"><svg><use href="#i-external"/></svg>ВКонтакте: smolyaninovchef</a>
+          <a class="text-link" href="tel:+79934894429"><svg><use href="#i-phone"/></svg>+7 993 489-44-29</a>
+          <a class="text-link" href="https://github.com/smol0901-jpg/Zhur" target="_blank" rel="noopener"><svg><use href="#i-external"/></svg>GitHub: smol0901-jpg/Zhur</a>
+        </div>
+      </div>
+      <form class="contact-form" id="contactForm" novalidate>
+        <div class="form-row"><label class="field"><span>Имя</span><input name="name" autocomplete="name" required></label><label class="field"><span>Компания</span><input name="company" autocomplete="organization"></label></div>
+        <label class="field"><span>Телефон или e-mail</span><input name="contact" required></label>
+        <label class="field"><span>Что хотите решить</span><textarea name="task" rows="3" placeholder="Например: два цеха, 6 камер, журналы температуры и УФ-ламп"></textarea></label>
+        <label class="consent"><input type="checkbox" name="consent" required><span>Согласен на обработку персональных данных согласно <a href="privacy.html" target="_blank" rel="noopener">политике конфиденциальности</a>.</span></label>
+        <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <button class="btn btn-primary btn-lg" type="submit">Отправить заявку</button>
+        <p class="form-msg" id="formMsg" role="status"></p>
+      </form>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="footer"><div class="wrap">
+  <p><b>ZHUR</b> · v3.10.3 · разработка Александр Смолянинов (ASV_PROD) · <a href="demo.html">Демо</a> · <a href="#author">Разработчик</a> · <a href="privacy.html">Политика конфиденциальности</a> · <a href="https://github.com/smol0901-jpg/Zhur" target="_blank" rel="noopener">GitHub</a></p>
+</div></footer>
+
+
+<button class="ag-fab" id="agFab" type="button" aria-label="Помощник по ZHUR">Помощник</button>
+<div class="ag-box" id="agBox" hidden>
+  <div class="ag-head"><b>Помощник ZHUR</b><button id="agClose" type="button" aria-label="Закрыть">×</button></div>
+  <div class="ag-chat" id="agChat"><div class="m a">Здравствуйте. Выберите вопрос, и я расскажу, как работает ZHUR.</div></div>
+  <div class="ag-chips" id="agChips"></div>
+</div>
+<script src="site.js"></script>
+<script src="pwa.js"></script>
+</body>
+</html>

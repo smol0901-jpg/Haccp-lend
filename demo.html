@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="ru" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Демо ZHUR: зайти и попробовать программу</title>
+<meta name="description" content="Интерактивная демо-версия ZHUR: войдите с демо-логином и паролем и посмотрите дашборд, датчики, процессы, журналы и агента.">
+<meta name="theme-color" content="#0b2a52">
+<meta name="color-scheme" content="light dark">
+<script>
+try{var t=localStorage.getItem("zhur.site.theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.dataset.theme=t==="dark"?"dark":"light"}catch(e){}
+</script>
+
+<link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="ZHUR — электронные журналы ХАССП на локальном сервере">
+<meta property="og:description" content="Датчики сами заполняют журналы. Агент следит за нормой. Без облака и интернета.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="zhur.css">
+</head>
+<body>
+<a class="skip" href="#main">К содержанию</a>
+<div id="progress" aria-hidden="true"></div>
+<svg xmlns="http://www.w3.org/2000/svg" class="sprite" aria-hidden="true">
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></symbol>
+  <symbol id="i-box" viewBox="0 0 24 24"><path d="M3 8l9-5 9 5-9 5-9-5zM3 8v8l9 5 9-5V8M12 13v8"/></symbol>
+  <symbol id="i-feed" viewBox="0 0 24 24"><path d="M4 5h16v12H8l-4 3z"/><path d="M8 9h8M8 13h5"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 4h16v12H9l-5 4z"/><path d="M8 9h8M8 12h5"/></symbol>
+  <symbol id="i-game" viewBox="0 0 24 24"><path d="M7 8h10a5 5 0 0 1 4.7 6.7l-1 2.6a2.4 2.4 0 0 1-4.1.8L15 16H9l-1.6 2.1a2.4 2.4 0 0 1-4.1-.8l-1-2.6A5 5 0 0 1 7 8z"/><path d="M8 11v4M6 13h4M16 12h.01M18 14h.01"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.4"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 5.5a3 3 0 0 1 0 5.8M18 14.5c2.2.6 3.5 2.4 3.5 5"/></symbol>
+  <symbol id="i-factory" viewBox="0 0 24 24"><path d="M3 21V9l5 3V9l5 3V9l5 3V4h3v17z"/><path d="M7 21v-4M12 21v-4M17 21v-4"/></symbol>
+  <symbol id="i-pdf" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v5h5"/><path d="M9 17v-4h1.5a1.5 1.5 0 0 1 0 3H9M14 13v4M14 15h2"/></symbol>
+  <symbol id="i-brain" viewBox="0 0 24 24"><path d="M9 4a3 3 0 0 0-3 3v1a3 3 0 0 0-2 5 3 3 0 0 0 2 4.8V19a3 3 0 0 0 3 3 3 3 0 0 0 3-3V4a3 3 0 0 0-3 0zM15 4a3 3 0 0 1 3 3v1a3 3 0 0 1 2 5 3 3 0 0 1-2 4.8V19a3 3 0 0 1-3 3 3 3 0 0 1-3-3"/></symbol>
+  <symbol id="i-bot" viewBox="0 0 24 24"><rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 4v4M8 14h.01M16 14h.01M9 18h6"/><path d="M2 13v3M22 13v3"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="4"/></symbol>
+  <symbol id="i-coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 8h4a2 2 0 0 1 0 4H9h4a2 2 0 0 1 0 4H9M11 6v12"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 12l9 5 9-5M3 16l9 5 9-5"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 9a6 6 0 0 1 12 0c0 5 2 6 2 6H4s2-1 2-6z"/><path d="M10 20h4"/></symbol>
+  <symbol id="i-xls" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v5h5M9 12l4 6M13 12l-4 6"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></symbol>
+  <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.5-2-3.4-2.3 1a7 7 0 0 0-2-1.2L14.3 3h-4.6l-.3 2.7a7 7 0 0 0-2 1.2l-2.3-1-2 3.4 2 1.5A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.5 2 3.4 2.3-1a7 7 0 0 0 2 1.2l.3 2.7h4.6l.3-2.7a7 7 0 0 0 2-1.2l2.3 1 2-3.4-2-1.5c.1-.4.1-.8.1-1.2z"/></symbol>
+  <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 1-1 1.7v.5M12 17h.01"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h16M14 6l6 6-6 6"/></symbol>
+  <symbol id="i-in" viewBox="0 0 24 24"><path d="M14 3h6v18h-6"/><path d="M3 12h11M10 8l4 4-4 4"/></symbol>
+  <symbol id="i-out" viewBox="0 0 24 24"><path d="M10 3H4v18h6"/><path d="M21 12H10M14 8l4 4-4 4"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></symbol>
+  <symbol id="i-print" viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 18H4v-7h16v7h-2"/><rect x="7" y="14" width="10" height="7"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 15a8 8 0 0 1-11-11 8 8 0 1 0 11 11z"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M2 8a15 15 0 0 1 20 0M5 12a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M12 20h.01"/></symbol>
+  <symbol id="i-server" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="6" rx="2"/><rect x="3" y="14" width="18" height="6" rx="2"/><path d="M7 7h.01M7 17h.01M11 7h6M11 17h6"/></symbol>
+  <symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></symbol>
+  <symbol id="i-backup" viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5l2 2M20 12a8 8 0 0 1-14 5l-2-2"/><path d="M20 4v5h-5M4 20v-5h5"/></symbol>
+  <symbol id="i-api" viewBox="0 0 24 24"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4M14 4l-4 16"/></symbol>
+  <symbol id="i-telegram" viewBox="0 0 24 24"><path d="M21 4L3 11l5 2 2 6 4-4 5 3z"/><path d="M8 13l8-5"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10 5h4M11 19h2"/></symbol>
+  <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></symbol>
+  <symbol id="i-kiosk" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h5M8 15h8"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.5"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s7-6 7-12a7 7 0 1 0-14 0c0 6 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3l10 18H2z"/><path d="M12 9v5M12 17h.01"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9z"/></symbol>
+  <symbol id="i-zap" viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.7L20 8M20 3v5h-5"/></symbol>
+  <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9"/><path d="M19 14v6H4V5h6"/></symbol>
+  <symbol id="i-people" viewBox="0 0 24 24"><circle cx="12" cy="7" r="3.5"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="8" cy="18" r="2"/></symbol>
+</svg>
+
+<header class="top" id="top">
+  <div class="wrap top-inner">
+    <a class="brand" href="index.html" aria-label="ZHUR — на главную">
+      <img src="icons/icon.svg" width="32" height="32" alt="">
+      <span class="brand-text">ZHUR</span>
+      <span class="brand-sub">журналы ХАССП</span>
+    </a>
+    <nav class="nav" id="nav" aria-label="Основная навигация"><a href="index.html#pain">Зачем</a><a href="index.html#production">Для производства</a><a href="index.html#real">Интерфейс</a><a href="demo.html" aria-current="page"><b>Демо</b></a><a href="index.html#benefits">Выгода</a><a href="index.html#why">Под заказ</a><a href="index.html#author">Разработчик</a><a href="index.html#contact">Внедрение</a></nav>
+    <div class="tools">
+      <button class="icon-btn install-btn" id="installBtn" type="button" title="Установить приложение" aria-label="Установить приложение" hidden><svg><use href="#i-download"/></svg></button>
+      <button class="icon-btn" id="themeBtn" type="button" title="Сменить тему" aria-label="Сменить тему"><svg class="ico-sun"><use href="#i-sun"/></svg><svg class="ico-moon"><use href="#i-moon"/></svg></button>
+      <a class="btn btn-primary btn-sm nav-demo" href="index.html#contact"><svg><use href="#i-play"/></svg>Пилот 30 дней</a>
+      <button class="icon-btn burger" id="burger" type="button" aria-label="Меню" aria-expanded="false" aria-controls="mobileNav"><svg><use href="#i-menu"/></svg></button>
+    </div>
+  </div>
+  <div class="mobile-nav" id="mobileNav" hidden>
+    <div class="wrap">
+      <a href="index.html#pain">Зачем</a><a href="index.html#production">Для производства</a><a href="index.html#real">Интерфейс</a><a href="demo.html" aria-current="page"><b>Демо</b></a><a href="index.html#benefits">Выгода</a><a href="index.html#why">Под заказ</a><a href="index.html#author">Разработчик</a><a href="index.html#contact">Внедрение</a>
+      <a class="btn btn-primary" href="index.html#contact">Заказать пилот на 30 дней</a>
+    </div>
+  </div>
+</header>
+<main id="main">
+<section class="hero" aria-labelledby="demoTitle">
+  <div class="hero-glow" aria-hidden="true"></div><div class="hero-grid-lines" aria-hidden="true"></div>
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <div class="eyebrow"><span class="dot"></span> Демо-версия</div>
+      <h1 id="demoTitle">Войдите и <span class="hl">потрогайте ZHUR сами</span></h1>
+      <p class="lead">Это настоящий интерфейс программы ZHUR v3.10.3, а не картинки. Используйте демо-доступ, походите по вкладкам, откройте журналы и спросите агента. ZHUR создавался под условия реального производства, поэтому здесь есть всё, что нужно технологу и директору.</p>
+      <div class="cta-row">
+        <a class="btn btn-primary btn-lg" href="demo-app/hub.html" target="_blank" rel="noopener"><svg><use href="#i-play"/></svg>Центр управления</a>
+        <a class="btn btn-ghost-dark btn-lg" href="demo-app/index.html" target="_blank" rel="noopener"><svg><use href="#i-doc"/></svg>Электронные журналы</a>
+      </div>
+      <p class="hero-note">Демо работает прямо в вашем браузере: ничего не отправляется на сервер, изменения не сохраняются, данные учебные.</p>
+    </div>
+    <div class="hero-visual">
+      <div class="app-window cred-card">
+        <div class="app-top"><span class="app-brand">ZHUR</span><span class="app-sep">·</span><span class="app-title">ДЕМО-ДОСТУП</span></div>
+        <div class="app-body">
+          <div class="cred"><span>Логин</span><code id="cl">demo</code><button class="btn btn-ghost-dark btn-sm" type="button" data-copy="cl">Копировать</button></div>
+          <div class="cred"><span>Пароль</span><code id="cp">demo</code><button class="btn btn-ghost-dark btn-sm" type="button" data-copy="cp">Копировать</button></div>
+          <p class="sim-note">На странице входа поля уже заполнены, нужно только нажать «Войти». Учебные данные: тестовые датчики, партия соуса, отклонение в холодильнике.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section-dark" id="embed">
+  <div class="wrap">
+    <div class="section-head center"><div class="eyebrow">Прямо здесь</div><h2>Запустите демо <span class="hl-light">в этом окне</span></h2><p class="lead">Нажмите кнопку, и программа загрузится ниже. Для удобства откройте её на весь экран.</p></div>
+    <p class="center"><button class="btn btn-primary btn-lg" id="embedBtn" type="button"><svg><use href="#i-play"/></svg>Запустить демо</button> <a class="btn btn-ghost-dark btn-lg" href="demo-app/hub.html" target="_blank" rel="noopener">Открыть на весь экран <svg><use href="#i-external"/></svg></a></p>
+    <div class="demo-frame" id="embedBox" hidden><iframe id="embedFrame" title="Демо ZHUR" loading="lazy"></iframe></div>
+  </div>
+</section>
+
+<section class="section" id="try">
+  <div class="wrap">
+    <div class="section-head center"><div class="eyebrow">Что попробовать</div><h2>Шесть мест, с которых <span class="hl-light">стоит начать</span></h2></div>
+    <div class="zgrid g3"><article class="card step"><span class="step-n">1</span><h3>Дашборд</h3><p>Тревоги, датчики онлайн, партия в работе. Нажмите «Принял» на карточке агента.</p></article><article class="card step"><span class="step-n">2</span><h3>Датчики</h3><p>Карточки с графиками и нормой. Холодильник 2 выше нормы: посмотрите, как это подсвечено.</p></article><article class="card step"><span class="step-n">3</span><h3>Процессы</h3><p>Партия соуса идёт по техкарте, этап «Нагрев» дольше плана. Откройте вкладки «Техкарты» и «Анализ времени».</p></article><article class="card step"><span class="step-n">4</span><h3>Агент</h3><p>Спросите агента, что требует внимания. Он работает без нейросети.</p></article><article class="card step"><span class="step-n">5</span><h3>Журналы</h3><p>Откройте журнал температурного режима, посмотрите записи и форму новой записи.</p></article><article class="card step"><span class="step-n">6</span><h3>Руководство</h3><p>Встроенная документация: быстрый запуск, схемы подключения, агент и нейросети.</p></article></div>
+  </div>
+</section>
+
+<section class="section section-soft" id="diff">
+  <div class="wrap">
+    <div class="section-head center"><div class="eyebrow">Честно о демо</div><h2>Чем демо отличается от <span class="hl-light">боевой версии</span></h2></div>
+    <div class="zgrid g2">
+      <article class="card"><h3>В демо</h3><ul class="ticks"><li>Учебные данные: тестовые датчики, одна партия соуса, условные отклонения</li><li>Изменения и новые записи не сохраняются</li><li>Выгрузка PDF и Excel, загрузка фото, аудио и видео отключены</li><li>Работает целиком в браузере, без сервера</li></ul></article>
+      <article class="card"><h3>В боевой версии</h3><ul class="ticks"><li>Сервер в вашей сети, данные только у вас, интернет не нужен</li><li>Настоящие датчики, весы, реле и УФ-лампы по Wi-Fi</li><li>Ваши журналы, техкарты, цеха и сотрудники</li><li>Записи нельзя удалить, действия фиксируются в аудите, отчёты формируются для проверки</li></ul></article>
+    </div>
+    <p class="center" style="margin-top:22px"><a class="btn btn-primary btn-lg" href="index.html#contact">Заказать пилот на 30 дней</a> <a class="btn btn-ghost btn-lg" href="index.html#author">О разработчике</a></p>
+  </div>
+</section>
+</main>
+<footer class="footer"><div class="wrap"><p><b>ZHUR</b> · v3.10.3 · разработка Александр Смолянинов (ASV_PROD) · <a href="index.html">На главную</a> · <a href="privacy.html">Политика конфиденциальности</a></p></div></footer>
+<script src="site.js"></script>
+<script>
+document.addEventListener("click",function(e){var b=e.target.closest("[data-copy]");if(!b)return;var t=document.getElementById(b.dataset.copy).textContent;try{navigator.clipboard.writeText(t);b.textContent="Скопировано"}catch(x){}});
+var eb=document.getElementById("embedBtn");eb&&eb.addEventListener("click",function(){var f=document.getElementById("embedFrame");f.src="demo-app/hub.html";document.getElementById("embedBox").hidden=false;eb.hidden=true});
+</script>
+</body></html>
